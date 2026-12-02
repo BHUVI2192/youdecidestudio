@@ -397,9 +397,9 @@ b{font-weight:inherit}
 #pre svg{width:56px;height:56px;animation:pulse 1.4s infinite}
 #gate{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;place-items:center;padding:30px;text-align:center}
 #gate.on{display:grid}
-#join{position:fixed;inset:0;z-index:85;background:var(--sb-500);color:#fff;display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+#join{position:fixed;inset:0;z-index:85;background:var(--sb-500);color:#fff;display:none;align-items:flex-start;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));overflow-y:auto}
 #join.on{display:flex}
-.join-box{width:100%;max-width:560px}
+.join-box{width:100%;max-width:560px;margin:auto 0}
 .join-box .eyebrow{color:var(--sb-200)}
 .join-box .eyebrow i{background:var(--sb-300)}
 .join-box .ob-h{font-size:clamp(36px,5vw,64px);margin-bottom:16px}
@@ -426,22 +426,42 @@ b{font-weight:inherit}
 #demoTag{position:fixed;left:12px;bottom:12px;z-index:60;font-size:11px;letter-spacing:.08em;font-weight:600;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(23,23,23,.88);color:#fff;pointer-events:none}
 :focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
-/* ───────── mobile ───────── */
+/* ───────── mobile & narrow viewports ───────── */
 .mob .ob{grid-template-columns:1fr;padding-top:104px;gap:18px}
 .mob .rail{display:none}
-.mob .mrail{display:block;position:sticky;top:0;z-index:5;margin:0 -20px;padding:78px 20px 10px;background:linear-gradient(var(--bg) 78%,transparent)}
+.mob .mrail{display:block;position:sticky;top:0;z-index:5;margin:0 -20px;padding:78px 20px 12px;background:linear-gradient(var(--sb-500) 80%,transparent)}
 .mrail .seg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
-.mrail .seg i{height:3px;border-radius:3px;background:var(--soft);transition:background .4s}
-.mrail .seg i.d{background:var(--ink)}.mrail .seg i.c{background:var(--coral)}
-.mrail small{display:block;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-weight:600;margin-top:8px}
+.mrail .seg i{height:3px;border-radius:3px;background:rgba(255,255,255,.25);transition:background .4s}
+.mrail .seg i.d{background:#fff}.mrail .seg i.c{background:var(--sb-900)}
+.mrail small{display:block;font-size:11px;letter-spacing:.12em;color:var(--sb-200);text-transform:uppercase;font-weight:600;margin-top:8px}
 .mob .row2,.mob .row3{grid-template-columns:1fr}
 .mob .row3.keep{grid-template-columns:repeat(3,1fr);gap:14px}
 .mob .rv-stats{grid-template-columns:1fr 1fr}
 .mob .rv-sec dl{grid-template-columns:1fr;gap:2px}
 .mob .rv-sec dd{margin-bottom:10px}
 .mob .rv-top{flex-direction:column;align-items:flex-start}
+.mob .acts{gap:14px;margin-top:36px}
+.mob .acts .btn{flex:1 1 auto;justify-content:center;min-height:50px}
+.mob .acts .back{min-height:48px;padding:12px 8px}
 .mob .acts .save{margin-left:0;width:100%}
 .mob #onboard{border-radius:28px 28px 0 0}
+.mob .id-card{max-width:min(310px,86vw)}
+.mob .id-actions{flex-wrap:wrap;justify-content:center}
+.mob .id-actions button{min-height:42px;padding:9px 16px}
+@media(max-width:819px){
+  .ob{grid-template-columns:1fr;padding-top:104px;gap:18px}
+  .rail{display:none}
+  .mrail{display:block;position:sticky;top:0;z-index:5;margin:0 -20px;padding:78px 20px 12px;background:linear-gradient(var(--sb-500) 80%,transparent)}
+  .row2,.row3{grid-template-columns:1fr}
+  .row3.keep{grid-template-columns:repeat(3,1fr);gap:14px}
+  .rv-stats{grid-template-columns:1fr 1fr}
+  .rv-sec dl{grid-template-columns:1fr;gap:2px}
+  .rv-sec dd{margin-bottom:10px}
+  .rv-top{flex-direction:column;align-items:flex-start}
+  .acts .save{margin-left:0;width:100%}
+  #onboard{border-radius:28px 28px 0 0}
+}
+@media(max-height:660px){.scroll-hint{bottom:12px;padding:6px 13px;font-size:12px}}
 
 /* ───────── reduced motion ───────── */
 .rm #story{height:auto}
@@ -1578,7 +1598,9 @@ async function boot(){
   const hadWork=Object.keys(data).length>0;
   if(!data.fullName)data.fullName=res.name;if(!data.email&&res.email)data.email=res.email;
   if(!data.preferredName&&res.name)data.preferredName=String(res.name).split(' ')[0];
-  F.data=data;F.fileUrls=res.fileUrls||{};F.stage=Math.min(9,Math.max(2,st));F.qIdx=(local&&local.stage===F.stage&&typeof local.qIdx==='number')?local.qIdx:0;F.max=F.stage;F.resumed=hadWork&&F.stage>2||Object.keys(data).length>3;
+  const preKeys=new Set(['fullName','preferredName','email','igUsername','igUrl']);
+  const extraWork=Object.keys(data).some(k=>!preKeys.has(k));
+  F.data=data;F.fileUrls=res.fileUrls||{};F.stage=Math.min(9,Math.max(2,st));F.qIdx=(local&&local.stage===F.stage&&typeof local.qIdx==='number')?local.qIdx:0;F.max=F.stage;F.resumed=F.stage>2||extraWork;
   if(res.status==='submitted'){F.submitted=true;F.reference=res.reference;F.stage=10;F.max=10;document.body.classList.add('submitted')}
   F.ready=!!(F.submitted||F.resumed||(local&&local.ready));
 

@@ -77,7 +77,9 @@ async function boot(){
   const hadWork=Object.keys(data).length>0;
   if(!data.fullName)data.fullName=res.name;if(!data.email&&res.email)data.email=res.email;
   if(!data.preferredName&&res.name)data.preferredName=String(res.name).split(' ')[0];
-  F.data=data;F.fileUrls=res.fileUrls||{};F.stage=Math.min(9,Math.max(2,st));F.qIdx=(local&&local.stage===F.stage&&typeof local.qIdx==='number')?local.qIdx:0;F.max=F.stage;F.resumed=hadWork&&F.stage>2||Object.keys(data).length>3;
+  const preKeys=new Set(['fullName','preferredName','email','igUsername','igUrl']);
+  const extraWork=Object.keys(data).some(k=>!preKeys.has(k));
+  F.data=data;F.fileUrls=res.fileUrls||{};F.stage=Math.min(9,Math.max(2,st));F.qIdx=(local&&local.stage===F.stage&&typeof local.qIdx==='number')?local.qIdx:0;F.max=F.stage;F.resumed=F.stage>2||extraWork;
   if(res.status==='submitted'){F.submitted=true;F.reference=res.reference;F.stage=10;F.max=10;document.body.classList.add('submitted')}
   F.ready=!!(F.submitted||F.resumed||(local&&local.ready));
 
