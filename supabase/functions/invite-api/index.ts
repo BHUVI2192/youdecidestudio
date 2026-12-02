@@ -132,9 +132,14 @@ function limited(key: string, max: number, windowMs = 60_000) {
   const now = Date.now(); const arr = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   arr.push(now); hits.set(key, arr); return arr.length > max;
 }
+function originOk(origin: string) {
+  if (!origin || ALLOWED.length === 0) return true;
+  if (ALLOWED.includes(origin)) return true;
+  return /^https:\/\/youdecidestudio(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+}
 function cors(req: Request) {
   const origin = req.headers.get("origin") ?? "";
-  const ok = ALLOWED.length === 0 ? "*" : ALLOWED.includes(origin) ? origin : ALLOWED[0];
+  const ok = ALLOWED.length === 0 ? "*" : originOk(origin) ? origin : ALLOWED[0];
   return { "Access-Control-Allow-Origin": ok, "Vary": "Origin", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 }
 const json = (req: Request, body: unknown, status = 200) =>
@@ -172,7 +177,7 @@ async function signedFiles(d: Record<string, any>) {
 // ───────────── handler ─────────────
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? "";
-  if (ALLOWED.length > 0 && origin && !ALLOWED.includes(origin)) return json(req, { error: "forbidden_origin" }, 403);
+  if (ALLOWED.length > 0 && origin && !originOk(origin)) return json(req, { error: "forbidden_origin" }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
