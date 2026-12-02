@@ -47,7 +47,7 @@ function openJoin(){
       try{history.replaceState(null,'',r.path)}catch{}
       j.classList.remove('on');
       boot();
-      if(r.emailSent)setTimeout(()=>toast('We also sent your personal link to '+email,4500),1200);
+      if(r.emailSent)setTimeout(()=>toast('Sent your personal link to '+email+' — check spam if not in inbox.',5500),1200);
     }catch(ex){
       btn.disabled=false;$('span',btn).textContent='Get my invitation';
       err.textContent=ex.code==='rate_limited'?'Too many attempts. Please wait a moment and try again.':'Could not create your link. Please check your details and try again.';
