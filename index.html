@@ -356,24 +356,34 @@ b{font-weight:inherit}
 .id-card{width:100%;max-width:310px;aspect-ratio:310/460;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);cursor:pointer;transform-origin:50% 0}
 .id-card.flipped{transform:rotateY(180deg)}
 .id-face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 24px 60px rgba(5,6,35,.48),0 0 0 2px #FFD166;display:flex;flex-direction:column}
-.id-front{background:radial-gradient(circle at 0% 0%,rgba(255,209,102,.42) 0%,transparent 38%),radial-gradient(circle at 100% 100%,rgba(10,11,56,.18) 0%,transparent 42%),radial-gradient(circle at 100% 0%,rgba(10,11,56,.12) 0%,transparent 34%),#FFFFFF;color:#0A0B38;padding:24px 22px 20px;transform:rotateY(0deg);z-index:2;transition:opacity .12s .16s}
+.id-front{background:radial-gradient(circle at 100% 100%,rgba(255,209,102,.32) 0%,transparent 42%),radial-gradient(circle at 0% 100%,rgba(10,11,56,.1) 0%,transparent 36%),#FFFFFF;color:#0A0B38;padding:0;transform:rotateY(0deg);z-index:2;transition:opacity .12s .16s}
 .id-card.flipped .id-front{z-index:1;opacity:0;pointer-events:none;transition:opacity .12s}
 .id-card:not(.flipped) .id-back{z-index:1;opacity:0;pointer-events:none;transition:opacity .12s}
 .id-card.flipped .id-back{z-index:2;opacity:1;transition:opacity .12s .16s}
-.id-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;margin-top:6px;margin-bottom:16px}
-.id-brand{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#0A0B38}
-.id-badge{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#0A0B38;color:#FFD166}
-.id-photo{width:132px;height:132px;border-radius:22px;margin:4px auto 16px;background:#0A0B38 center/cover no-repeat;box-shadow:0 12px 28px rgba(10,11,56,.24),0 0 0 3px #FFD166,0 0 0 6px #FFFFFF;display:grid;place-items:center;font-family:var(--serif);font-size:56px;color:#FFD166;position:relative;z-index:2;flex:none}
-.id-info{text-align:center;position:relative;z-index:2}
-.id-info h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;letter-spacing:-.02em;color:#0A0B38}
-.id-info p{font-size:13.5px;color:#4F5599;margin-top:5px;font-weight:500}
-.id-cat{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:#0A0B38;font-size:12px;font-weight:600;color:#fff}
-.id-foot{margin-top:auto;padding-top:14px;border-top:1px dashed rgba(10,11,56,.22);display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2}
-.id-foot small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#4F5599;margin-bottom:2px;font-weight:600}
-.id-foot b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;letter-spacing:.06em;color:#0A0B38}
-.id-qr{width:38px;height:38px;border-radius:8px;background:#0A0B38;padding:5px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.id-qr i{display:block;border-radius:1px;background:#FFD166}
-.id-qr i.e{background:#fff;opacity:.35}
+.id-head{background:#0A0B38;color:#fff;padding:24px 20px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #FFD166}
+.id-head-l{display:flex;align-items:center;gap:10px}
+.id-mini{width:28px;height:28px;flex:none}
+.id-mini svg{width:100%;height:100%}
+.id-brand{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;line-height:1.15}
+.id-brand small{display:block;font-size:8.5px;letter-spacing:.14em;color:#FFD166;font-weight:600}
+.id-badge{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:6px;background:#FFD166;color:#0A0B38}
+.id-mid{display:grid;grid-template-columns:152px 1fr;gap:14px;padding:18px 20px 0;align-items:stretch}
+.id-photo{width:152px;height:176px;border-radius:16px;background:#0A0B38 center/cover no-repeat;box-shadow:0 10px 24px rgba(10,11,56,.22),0 0 0 2px #0A0B38;display:grid;place-items:center;font-family:var(--serif);font-size:62px;color:#FFD166}
+.id-side{display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px;border-radius:14px;background:#F5F5FF;border:1px solid rgba(10,11,56,.12);text-align:left}
+.id-side span{font-size:8.5px;font-weight:700;letter-spacing:.16em;color:#4F5599}
+.id-side b{font-family:var(--serif);font-size:21px;line-height:1.05;color:#0A0B38;font-weight:400;word-break:break-word}
+.id-side small{font-size:10px;font-weight:600;color:#1920F0;letter-spacing:.03em}
+.id-info{text-align:left;padding:16px 20px 0}
+.id-info h3{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1;letter-spacing:-.02em;color:#0A0B38}
+.id-info p{font-size:13.5px;color:#4F5599;margin-top:4px;font-weight:500}
+.id-foot{margin:auto 20px 18px;padding-top:12px;border-top:1.5px solid rgba(10,11,56,.15);display:flex;justify-content:space-between;align-items:flex-end}
+.id-foot small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#4F5599;margin-bottom:2px;font-weight:600}
+.id-foot b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:700;letter-spacing:.06em;color:#0A0B38}
+.id-bar{display:flex;align-items:flex-end;gap:2px;height:26px;padding:4px 6px;border-radius:6px;background:#0A0B38}
+.id-bar i{display:block;width:2px;background:#FFD166;height:100%}
+.id-bar i:nth-child(2n){width:1px;height:75%;background:#fff}
+.id-bar i:nth-child(3n){width:3px;height:90%}
+.id-bar i:nth-child(5n){height:65%}
 .id-back{transform:rotateY(180deg);background:radial-gradient(circle at 100% 0%,rgba(255,209,102,.32) 0%,transparent 38%),radial-gradient(circle at 0% 100%,rgba(255,255,255,.16) 0%,transparent 40%),#0A0B38;color:#fff;padding:24px 22px;justify-content:space-between;align-items:center;text-align:center}
 .id-back .id-stripe{width:calc(100% + 44px);height:36px;background:linear-gradient(90deg,#D4AF37,#FFD166,#D4AF37);margin-top:10px}
 .id-back-logo{width:136px;height:136px;display:grid;place-items:center;margin:auto}
@@ -1450,6 +1460,7 @@ async function submit(){
 
 /* ───────── success (stage 10) ───────── */
 const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
+const YD_MINI_LOGO=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#FFD166"/><circle cx="91" cy="60" r="16" fill="#FFD166"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;
@@ -1458,16 +1469,25 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <div class="id-top"><span class="id-brand">YouDecide Studio</span><span class="id-badge">Creator Pass</span></div>
-        <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+        <div class="id-head">
+          <div class="id-head-l"><span class="id-mini">${YD_MINI_LOGO}</span><span class="id-brand">YouDecide<br><small>Creator Network</small></span></div>
+          <span class="id-badge">2026 Pass</span>
+        </div>
+        <div class="id-mid">
+          <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+          <div class="id-side">
+            <span>VERIFIED</span>
+            <b>${esc(d.primaryCategory||'CREATOR')}</b>
+            ${d.igFollowers?`<small>${esc(fmtNum(d.igFollowers))} followers</small>`:'<small>INVITED</small>'}
+          </div>
+        </div>
         <div class="id-info">
           <h3>${esc(full)}</h3>
           <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
-          ${d.primaryCategory?`<span class="id-cat">${esc(d.primaryCategory)}</span>`:''}
         </div>
         <div class="id-foot">
           <div><small>Member ID</small><b>${esc(memId)}</b></div>
-          <div class="id-qr" aria-hidden="true"><i></i><i class="e"></i><i></i><i class="e"></i><i></i><i></i><i></i><i class="e"></i><i></i></div>
+          <div class="id-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
       <div class="id-face id-back">

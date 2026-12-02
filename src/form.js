@@ -425,6 +425,7 @@ async function submit(){
 
 /* ───────── success (stage 10) ───────── */
 const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
+const YD_MINI_LOGO=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#FFD166"/><circle cx="91" cy="60" r="16" fill="#FFD166"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;
@@ -433,16 +434,25 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <div class="id-top"><span class="id-brand">YouDecide Studio</span><span class="id-badge">Creator Pass</span></div>
-        <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+        <div class="id-head">
+          <div class="id-head-l"><span class="id-mini">${YD_MINI_LOGO}</span><span class="id-brand">YouDecide<br><small>Creator Network</small></span></div>
+          <span class="id-badge">2026 Pass</span>
+        </div>
+        <div class="id-mid">
+          <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+          <div class="id-side">
+            <span>VERIFIED</span>
+            <b>${esc(d.primaryCategory||'CREATOR')}</b>
+            ${d.igFollowers?`<small>${esc(fmtNum(d.igFollowers))} followers</small>`:'<small>INVITED</small>'}
+          </div>
+        </div>
         <div class="id-info">
           <h3>${esc(full)}</h3>
           <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
-          ${d.primaryCategory?`<span class="id-cat">${esc(d.primaryCategory)}</span>`:''}
         </div>
         <div class="id-foot">
           <div><small>Member ID</small><b>${esc(memId)}</b></div>
-          <div class="id-qr" aria-hidden="true"><i></i><i class="e"></i><i></i><i class="e"></i><i></i><i></i><i></i><i class="e"></i><i></i></div>
+          <div class="id-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
       <div class="id-face id-back">
