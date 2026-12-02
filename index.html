@@ -355,27 +355,25 @@ b{font-weight:inherit}
 .lanyard-tag::before{content:"";width:34px;height:6px;border-radius:99px;background:#fff}
 .id-card{width:100%;max-width:310px;aspect-ratio:310/460;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);cursor:pointer;transform-origin:50% 0}
 .id-card.flipped{transform:rotateY(180deg)}
-.id-face{position:absolute;inset:0;border-radius:165px 165px 26px 26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 24px 60px rgba(5,6,35,.48),0 0 0 2px #FFD166;display:flex;flex-direction:column}
-.id-front{background:radial-gradient(circle at 100% 100%,rgba(255,209,102,.32) 0%,transparent 42%),radial-gradient(circle at 0% 100%,rgba(10,11,56,.12) 0%,transparent 38%),#FFFFFF;color:#0A0B38;padding:24px 20px 18px;transform:rotateY(0deg);z-index:2;transition:opacity .12s .16s;align-items:center}
+.id-face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 24px 60px rgba(5,6,35,.48),0 0 0 2px #FFD166;display:flex;flex-direction:column}
+.id-front{background:radial-gradient(circle at 0% 0%,rgba(255,209,102,.38) 0%,transparent 38%),radial-gradient(circle at 100% 100%,rgba(10,11,56,.14) 0%,transparent 40%),#FFFFFF;color:#0A0B38;padding:26px 24px 22px;transform:rotateY(0deg);z-index:2;transition:opacity .12s .16s;align-items:center}
 .id-card.flipped .id-front{z-index:1;opacity:0;pointer-events:none;transition:opacity .12s}
 .id-card:not(.flipped) .id-back{z-index:1;opacity:0;pointer-events:none;transition:opacity .12s}
 .id-card.flipped .id-back{z-index:2;opacity:1;transition:opacity .12s .16s}
-.id-arch-tag{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#0A0B38;color:#FFD166;margin-top:2px;margin-bottom:14px}
-.id-photo{width:158px;height:158px;border-radius:50%;background:#0A0B38 center/cover no-repeat;box-shadow:0 12px 28px rgba(10,11,56,.24),0 0 0 3px #FFD166,0 0 0 8px rgba(10,11,56,.08);display:grid;place-items:center;font-family:var(--serif);font-size:62px;color:#FFD166;flex:none}
-.id-info{text-align:center;width:100%;margin-top:18px}
-.id-info h3{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1;letter-spacing:-.02em;color:#0A0B38}
-.id-info p{font-size:13.5px;color:#4F5599;margin-top:5px;font-weight:500}
-.id-rule{display:flex;align-items:center;gap:10px;margin:14px auto 0;width:88%;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#0A0B38}
-.id-rule::before,.id-rule::after{content:"";flex:1;height:1px;background:rgba(10,11,56,.22)}
-.id-arch-foot{margin-top:auto;width:100%;padding:12px 16px;border-radius:16px;background:#0A0B38;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(10,11,56,.2)}
-.id-arch-foot small{display:block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#CCCFFF;margin-bottom:2px;font-weight:600}
-.id-arch-foot b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.06em;color:#FFD166}
-.id-mini{width:28px;height:28px;flex:none}
-.id-mini svg{width:100%;height:100%}
-.id-back{transform:rotateY(180deg);background:radial-gradient(circle at 100% 0%,rgba(255,209,102,.28) 0%,transparent 42%),radial-gradient(circle at 0% 100%,rgba(255,255,255,.14) 0%,transparent 40%),#0A0B38;color:#fff;padding:28px 22px 22px;justify-content:space-between;align-items:center;text-align:center}
-.id-back-ring{width:176px;height:176px;border-radius:50%;border:2px solid rgba(255,209,102,.45);display:grid;place-items:center;margin:auto;background:rgba(255,255,255,.04)}
-.id-back-logo{width:116px;height:116px;display:grid;place-items:center}
+.id-top{width:100%;display:flex;justify-content:center;margin-top:4px;margin-bottom:20px}
+.id-brand{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#0A0B38}
+.id-photo{width:152px;height:152px;border-radius:22px;background:#0A0B38 center/cover no-repeat;box-shadow:0 12px 28px rgba(10,11,56,.22),0 0 0 3px #FFD166,0 0 0 6px #FFFFFF;display:grid;place-items:center;font-family:var(--serif);font-size:60px;color:#FFD166;flex:none}
+.id-info{text-align:center;width:100%;margin-top:22px}
+.id-info h3{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:#0A0B38}
+.id-info p{font-size:14px;color:#4F5599;margin-top:6px;font-weight:500}
+.id-foot{margin-top:auto;width:100%;padding-top:14px;border-top:1px solid rgba(10,11,56,.14);text-align:center}
+.id-foot small{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#4F5599;margin-bottom:3px;font-weight:600}
+.id-foot b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;letter-spacing:.08em;color:#0A0B38}
+.id-back{transform:rotateY(180deg);background:radial-gradient(circle at 100% 0%,rgba(255,209,102,.3) 0%,transparent 40%),radial-gradient(circle at 0% 100%,rgba(255,255,255,.14) 0%,transparent 40%),#0A0B38;color:#fff;padding:28px 24px 22px;justify-content:space-between;align-items:center;text-align:center}
+.id-back-brand{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px}
+.id-back-logo{width:118px;height:108px;display:grid;place-items:center}
 .id-back-logo svg{width:100%;height:100%}
+.id-back-word{font-size:12px;font-weight:700;letter-spacing:.26em;color:#FFD166}
 .id-back-meta{width:100%;padding-top:14px;border-top:1px solid rgba(255,209,102,.32);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#FFD166}
 .id-back-meta b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#fff;margin-top:4px;letter-spacing:.08em}
 .id-actions{display:flex;gap:10px;margin-top:16px}
@@ -1447,8 +1445,7 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
-const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
-const YD_MINI_LOGO=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#FFD166"/><circle cx="91" cy="60" r="16" fill="#FFD166"/></svg>`;
+const YD_BACK_LOGO=`<svg viewBox="0 0 120 110" aria-label="YouDecide"><path d="M16 14h19l15 36 15-36h19L59 74c-4 10-12 16-24 16H22V74h10c5 0 9-2 11-7l1-3L16 14z" fill="#fff"/><circle cx="92" cy="60" r="15" fill="#fff"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;
@@ -1457,23 +1454,22 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <span class="id-arch-tag">2026 PASS</span>
+        <div class="id-top"><span class="id-brand">YouDecide</span></div>
         <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
         <div class="id-info">
           <h3>${esc(full)}</h3>
           <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
-          <div class="id-rule"><span>${esc(d.primaryCategory||'Creator')}</span></div>
         </div>
-        <div class="id-arch-foot">
+        <div class="id-foot">
           <div><small>Member ID</small><b>${esc(memId)}</b></div>
-          <span class="id-mini">${YD_MINI_LOGO}</span>
         </div>
       </div>
       <div class="id-face id-back">
-        <div class="id-back-ring">
+        <div class="id-back-brand">
           <div class="id-back-logo">${YD_BACK_LOGO}</div>
+          <span class="id-back-word">YOUDECIDE</span>
         </div>
-        <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
+        <div class="id-back-meta"><b>${esc(memId)}</b></div>
       </div>
     </div>
     <div class="id-actions"><button type="button" class="id-flip">Flip card ↻</button><button type="button" class="id-copy">Copy Member ID</button></div>`;

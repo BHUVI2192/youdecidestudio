@@ -424,8 +424,7 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
-const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
-const YD_MINI_LOGO=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#FFD166"/><circle cx="91" cy="60" r="16" fill="#FFD166"/></svg>`;
+const YD_BACK_LOGO=`<svg viewBox="0 0 120 110" aria-label="YouDecide"><path d="M16 14h19l15 36 15-36h19L59 74c-4 10-12 16-24 16H22V74h10c5 0 9-2 11-7l1-3L16 14z" fill="#fff"/><circle cx="92" cy="60" r="15" fill="#fff"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;
@@ -434,23 +433,22 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <span class="id-arch-tag">2026 PASS</span>
+        <div class="id-top"><span class="id-brand">YouDecide</span></div>
         <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
         <div class="id-info">
           <h3>${esc(full)}</h3>
           <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
-          <div class="id-rule"><span>${esc(d.primaryCategory||'Creator')}</span></div>
         </div>
-        <div class="id-arch-foot">
+        <div class="id-foot">
           <div><small>Member ID</small><b>${esc(memId)}</b></div>
-          <span class="id-mini">${YD_MINI_LOGO}</span>
         </div>
       </div>
       <div class="id-face id-back">
-        <div class="id-back-ring">
+        <div class="id-back-brand">
           <div class="id-back-logo">${YD_BACK_LOGO}</div>
+          <span class="id-back-word">YOUDECIDE</span>
         </div>
-        <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
+        <div class="id-back-meta"><b>${esc(memId)}</b></div>
       </div>
     </div>
     <div class="id-actions"><button type="button" class="id-flip">Flip card ↻</button><button type="button" class="id-copy">Copy Member ID</button></div>`;
