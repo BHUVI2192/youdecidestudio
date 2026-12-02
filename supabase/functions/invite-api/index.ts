@@ -241,43 +241,25 @@ Deno.serve(async (req) => {
         });
         const safeFirst = escHtml(first);
         const safeUrl = escHtml(inviteUrl);
+        const bannerUrl = escHtml(`${baseUrl}/assets/email-banner.jpg`);
         await tx.sendMail({
           from: `"${GMAIL_FROM_NAME}" <${GMAIL_USER}>`,
           to: email,
           subject: `${first}, your YouDecide Studio creator invitation`,
           text: `Hey ${first},\n\nYou're invited to the YouDecide Studio Creator Network.\n\nOpen your creator profile (~10 mins, one question at a time):\n${inviteUrl}\n\nYour progress saves automatically — if you pause halfway, just open this email and click the link again to pick up right where you left off.\n\n— YouDecide Studio`,
           html: `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#E5E7FF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#0A0B38">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #CCCFFF">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #CCCFFF">
   <tr>
-    <td style="background:#0A0B38;padding:22px 28px;border-bottom:3px solid #FFD166">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-        <tr>
-          <td style="vertical-align:middle">
-            <table role="presentation" cellspacing="0" cellpadding="0">
-              <tr>
-                <td style="width:40px;height:40px;border-radius:11px;background:#1920F0;text-align:center;vertical-align:middle;font-family:Arial,sans-serif;font-weight:800;font-size:21px;color:#FFFFFF;letter-spacing:-1px">Y<span style="color:#FFD166">.</span></td>
-                <td style="padding-left:12px;vertical-align:middle">
-                  <div style="font-size:13px;font-weight:700;letter-spacing:.16em;color:#FFFFFF;text-transform:uppercase">YouDecide Studio</div>
-                  <div style="font-size:11px;letter-spacing:.12em;color:#99A0FF;text-transform:uppercase;margin-top:2px">Creator Network</div>
-                </td>
-              </tr>
-            </table>
-          </td>
-          <td align="right" style="vertical-align:middle">
-            <span style="display:inline-block;padding:5px 11px;border-radius:999px;background:#FFD166;color:#0A0B38;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Invited</span>
-          </td>
-        </tr>
-      </table>
+    <td style="padding:0;background:#0A0B38">
+      <a href="${safeUrl}" style="display:block;text-decoration:none">
+        <img src="${bannerUrl}" alt="YouDecide Studio — Not a traditional agency. A studio built around your voice." width="580" style="display:block;width:100%;max-width:580px;height:auto;border:0">
+      </a>
     </td>
   </tr>
   <tr>
-    <td style="background:#1920F0;padding:26px 28px 24px;color:#FFFFFF">
-      <h1 style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:28px;line-height:1.18;color:#FFFFFF">Hey ${safeFirst}, your pass is waiting.</h1>
-      <p style="margin:0;font-size:14.5px;line-height:1.55;color:#E5E7FF">Your personal creator onboarding link is ready. Take your time — it only takes about 10 minutes.</p>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding:26px 28px 28px">
+    <td style="padding:28px 28px 28px">
+      <h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;line-height:1.2;color:#0A0B38">Hey ${safeFirst}, your pass is waiting.</h1>
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#0D116D">Your personal creator onboarding link is ready. Take your time — it only takes about 10 minutes.</p>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;background:#F5F5FF;border-radius:14px;border:1px solid #E5E7FF">
         <tr><td style="padding:14px 18px;font-size:14px;line-height:1.55;color:#0A0B38"><b style="color:#1920F0">01 ·</b> One question at a time, built around your creative story.</td></tr>
         <tr><td style="padding:0 18px 14px;font-size:14px;line-height:1.55;color:#0A0B38"><b style="color:#1920F0">02 ·</b> Drafts save automatically — pause and resume anytime from this email.</td></tr>
