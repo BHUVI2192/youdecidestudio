@@ -303,12 +303,12 @@ b{font-weight:inherit}
 .drop .bar{position:absolute;left:18px;right:18px;bottom:8px;height:2px;background:var(--soft);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .2s}
 .drop.up .bar{opacity:1}
 .drop .bar i{display:block;height:100%;width:0;background:var(--coral)}
-.tog{display:flex;align-items:center;gap:14px;cursor:pointer;font-size:16px;font-weight:500}
-.tog input{position:absolute;opacity:0}
-.tog .sw2{flex:none;width:46px;height:28px;border-radius:99px;background:#D9D4CB;position:relative;transition:background .3s}
-.tog .sw2::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .35s var(--ease)}
+.q>label.tog,.tog{display:inline-flex;align-items:center;gap:14px;cursor:pointer;font-family:var(--sans);font-size:17px;font-weight:500;line-height:1.3;margin-bottom:0;position:relative}
+.tog input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+.tog .sw2{flex:none;width:52px;height:30px;border-radius:99px;background:#D9D4CB;position:relative;transition:background .3s}
+.tog .sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);transition:transform .35s var(--ease)}
 .tog input:checked+.sw2{background:var(--ink)}
-.tog input:checked+.sw2::after{transform:translateX(18px)}
+.tog input:checked+.sw2::after{transform:translateX(22px)}
 .tog input:focus-visible+.sw2{outline:2px solid var(--coral);outline-offset:2px}
 .acts{display:flex;align-items:center;gap:18px;margin-top:52px;flex-wrap:wrap}
 .acts .btn{height:54px;padding:0 24px 0 28px;font-size:16px;border-radius:15px}
@@ -345,7 +345,44 @@ b{font-weight:inherit}
 .consent input{margin-top:3px;width:20px;height:20px;accent-color:var(--ink);flex:none}
 .q.bad .consent{box-shadow:inset 0 0 0 1.5px #C2523A}
 
-/* success */
+/* success + 3D Lanyard ID Card */
+.ok-grid{display:grid;grid-template-columns:minmax(270px,320px) minmax(0,1fr);gap:clamp(28px,5vw,60px);align-items:start;margin-top:10px}
+@media(max-width:860px){.ok-grid{grid-template-columns:1fr}}
+.lanyard-wrap{display:flex;flex-direction:column;align-items:center;perspective:1200px;user-select:none}
+.lanyard-strap{width:46px;height:68px;background:repeating-linear-gradient(-45deg,#0A0B38 0 10px,#1920F0 10px 20px,#FF5A36 20px 26px);border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.28);position:relative;z-index:2}
+.lanyard-strap::after{content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:54px;height:20px;border-radius:8px;background:linear-gradient(180deg,#E5E7FF,#99A0FF);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 1px #fff}
+.lanyard-tag{width:64px;height:22px;background:#0A0B38;border-radius:10px;margin-top:6px;margin-bottom:-10px;position:relative;z-index:3;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.35)}
+.lanyard-tag::before{content:"";width:34px;height:6px;border-radius:99px;background:rgba(255,255,255,.85)}
+.id-card{width:100%;max-width:310px;aspect-ratio:310/460;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.22,1,.36,1);cursor:pointer;transform-origin:50% 0}
+.id-card.flipped{transform:rotateY(180deg)}
+.id-face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 24px 60px rgba(5,6,35,.48),0 0 0 2px rgba(255,255,255,.24);display:flex;flex-direction:column}
+.id-front{background:linear-gradient(155deg,#0A0B38 0%,#1920F0 52%,#6169FF 100%);color:#fff;padding:24px 22px 20px}
+.id-front::before{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#FF5A36 0%,rgba(255,90,54,0) 70%);opacity:.85;pointer-events:none}
+.id-front::after{content:"";position:absolute;left:-50px;bottom:-50px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#00F5D4 0%,rgba(0,245,212,0) 70%);opacity:.42;pointer-events:none}
+.id-sheen{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 42%,rgba(255,255,255,.12) 100%);pointer-events:none;z-index:4}
+.id-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;margin-top:6px;margin-bottom:16px}
+.id-brand{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E5E7FF}
+.id-badge{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#FFD166;color:#0A0B38}
+.id-photo{width:132px;height:132px;border-radius:22px;margin:4px auto 16px;background:linear-gradient(135deg,#FF5A36,#FFD166) center/cover no-repeat;box-shadow:0 12px 28px rgba(10,11,56,.42),0 0 0 3px rgba(255,255,255,.85);display:grid;place-items:center;font-family:var(--serif);font-size:56px;color:#0A0B38;position:relative;z-index:2;flex:none}
+.id-info{text-align:center;position:relative;z-index:2}
+.id-info h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;letter-spacing:-.02em;color:#fff}
+.id-info p{font-size:13.5px;color:#CCCFFF;margin-top:5px}
+.id-cat{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);font-size:12px;font-weight:600;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.id-foot{margin-top:auto;padding-top:14px;border-top:1px dashed rgba(255,255,255,.28);display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2}
+.id-foot small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#CCCFFF;margin-bottom:2px}
+.id-foot b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;letter-spacing:.06em;color:#FFD166}
+.id-qr{width:38px;height:38px;border-radius:8px;background:rgba(255,255,255,.16);padding:5px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.id-qr i{display:block;border-radius:1px;background:#fff}
+.id-qr i.e{opacity:.25}
+.id-back{transform:rotateY(180deg);background:linear-gradient(160deg,#1920F0 0%,#0A0B38 100%);color:#fff;padding:24px 22px;justify-content:space-between;align-items:center;text-align:center}
+.id-back .id-stripe{width:calc(100% + 44px);height:36px;background:#070826;margin-top:10px}
+.id-back-logo{width:136px;height:136px;display:grid;place-items:center;margin:auto}
+.id-back-logo svg{width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+.id-back-meta{width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#CCCFFF}
+.id-back-meta b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#fff;margin-top:4px;letter-spacing:.08em}
+.id-actions{display:flex;gap:10px;margin-top:16px}
+.id-actions button{font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);transition:all .2s}
+.id-actions button:hover{background:#fff;color:#1920F0}
 .ok-ic{display:flex;gap:calc(var(--n)*10px);margin-bottom:30px;height:60px}
 .ok-ic svg{width:60px;height:60px;shape-rendering:crispEdges;opacity:0}
 .refbox{display:inline-flex;align-items:center;gap:16px;padding:14px 18px 14px 22px;border-radius:16px;background:var(--cream);margin:6px 0 34px}
@@ -1412,17 +1449,59 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
+const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
 function buildSuccess(sc,items){
-  const d=F.data,disp=d.preferredName||HL.name;
-  const ic=mk('div','ok-ic');PIX.forEach(rows=>{const s=mk('span',null,pixSVG(rows));ic.append(s.firstChild)});sc.insertBefore(ic,$('.ob-h',sc));
-  $$('svg',ic).forEach((s,i)=>{s.style.opacity=RM?1:0;if(!RM)s.animate([{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1)'}],{delay:250+i*90,duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'both'}).onfinish=function(){s.style.opacity=1;this.cancel()}});
-  const p1=mk('p','lede',`Thank you, ${esc(disp)}. Thank you for taking the time to share your story. We're excited to explore what we can create together.`);
-  const ref=mk('div','refbox',`<div><small>Submission reference</small><b>${esc(F.reference||'')}</b></div><button type="button">Copy</button>`);
-  $('button',ref).onclick=async function(){try{await navigator.clipboard.writeText(F.reference);this.textContent='Copied'}catch{this.textContent='Select & copy'}};
+  const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
+  const pu=F.previews.photo||F.fileUrls.photo;
+  const grid=mk('div','ok-grid');grid.style.opacity=0;
+  const wrap=mk('div','lanyard-wrap');
+  wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
+    <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
+      <div class="id-face id-front">
+        <div class="id-sheen"></div>
+        <div class="id-top"><span class="id-brand">YouDecide Studio</span><span class="id-badge">Creator Pass</span></div>
+        <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+        <div class="id-info">
+          <h3>${esc(full)}</h3>
+          <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
+          ${d.primaryCategory?`<span class="id-cat">${esc(d.primaryCategory)}</span>`:''}
+        </div>
+        <div class="id-foot">
+          <div><small>Member ID</small><b>${esc(memId)}</b></div>
+          <div class="id-qr" aria-hidden="true"><i></i><i class="e"></i><i></i><i class="e"></i><i></i><i></i><i></i><i class="e"></i><i></i></div>
+        </div>
+      </div>
+      <div class="id-face id-back">
+        <div class="id-sheen"></div>
+        <div class="id-stripe"></div>
+        <div class="id-back-logo">${YD_BACK_LOGO}</div>
+        <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
+      </div>
+    </div>
+    <div class="id-actions"><button type="button" class="id-flip">Flip card ↻</button><button type="button" class="id-copy">Copy Member ID</button></div>`;
+  if(pu)$('.id-photo',wrap).style.backgroundImage=`url("${pu}")`;
+  const card=$('.id-card',wrap);
+  const flip=()=>card.classList.toggle('flipped');
+  card.onclick=flip;
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  $('.id-flip',wrap).onclick=flip;
+  $('.id-copy',wrap).onclick=async function(){try{await navigator.clipboard.writeText(memId);this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy Member ID',1800)}catch{this.textContent='Select & copy'}};
+  if(!RM){
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      const base=card.classList.contains('flipped')?180:0;
+      card.style.transform=`rotateY(${base+x*18}deg) rotateX(${-y*14}deg)`;
+    });
+    card.addEventListener('pointerleave',()=>{card.style.transform=''});
+  }
+  const right=mk('div','ok-info');
+  const p1=mk('p','lede',`Thank you, ${esc(disp)}. Your creator pass is ready — click the card to flip it.`);
   const cm=d.commMethod||'email';
-  const nx=mk('div','next',`<div><b>01</b><span>Our team reads every profile personally, usually within a week or two.</span></div><div><b>02</b><span>We'll reach out on <u>${esc(cm)}</u>${d.email?` (${esc(d.businessEmail||d.email)})`:''} if we see a good fit or have questions.</span></div><div><b>03</b><span>You can reply to our original message any time to update something.</span></div>`);
+  const nx=mk('div','next',`<div><b>01</b><span>Our team reads every profile personally, usually within a week or two.</span></div><div><b>02</b><span>We'll reach out on <u>${esc(cm)}</u>${d.email?` (${esc(d.businessEmail||d.email)})`:''} if we see a good fit or have questions.</span></div><div><b>03</b><span>Save your Member ID (<b>${esc(memId)}</b>) or reply to our original message any time.</span></div>`);
   const fine=mk('p','fine',"Joining the network doesn't guarantee brand collaborations or earnings. Opportunities are considered case by case, depending on fit.");
-  [p1,ref,nx,fine].forEach(x=>{x.style.opacity=0;sc.append(x);items.push(x)});
+  right.append(p1,nx,fine);
+  grid.append(wrap,right);
+  sc.append(grid);items.push(grid);
 }
 
 /* ═════════════════ boot ═════════════════ */

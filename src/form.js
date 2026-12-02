@@ -424,15 +424,57 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
+const YD_BACK_LOGO=`<svg viewBox="0 0 120 120" aria-label="YouDecide Studio"><path d="M18 16h19l15 38 15-38h19L61 78c-4 10-12 16-24 16H27V78h8c5 0 8-2 10-7l2-5L18 16z" fill="#fff"/><circle cx="91" cy="60" r="16" fill="#fff"/></svg>`;
 function buildSuccess(sc,items){
-  const d=F.data,disp=d.preferredName||HL.name;
-  const ic=mk('div','ok-ic');PIX.forEach(rows=>{const s=mk('span',null,pixSVG(rows));ic.append(s.firstChild)});sc.insertBefore(ic,$('.ob-h',sc));
-  $$('svg',ic).forEach((s,i)=>{s.style.opacity=RM?1:0;if(!RM)s.animate([{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1)'}],{delay:250+i*90,duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'both'}).onfinish=function(){s.style.opacity=1;this.cancel()}});
-  const p1=mk('p','lede',`Thank you, ${esc(disp)}. Thank you for taking the time to share your story. We're excited to explore what we can create together.`);
-  const ref=mk('div','refbox',`<div><small>Submission reference</small><b>${esc(F.reference||'')}</b></div><button type="button">Copy</button>`);
-  $('button',ref).onclick=async function(){try{await navigator.clipboard.writeText(F.reference);this.textContent='Copied'}catch{this.textContent='Select & copy'}};
+  const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
+  const pu=F.previews.photo||F.fileUrls.photo;
+  const grid=mk('div','ok-grid');grid.style.opacity=0;
+  const wrap=mk('div','lanyard-wrap');
+  wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
+    <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
+      <div class="id-face id-front">
+        <div class="id-sheen"></div>
+        <div class="id-top"><span class="id-brand">YouDecide Studio</span><span class="id-badge">Creator Pass</span></div>
+        <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
+        <div class="id-info">
+          <h3>${esc(full)}</h3>
+          <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
+          ${d.primaryCategory?`<span class="id-cat">${esc(d.primaryCategory)}</span>`:''}
+        </div>
+        <div class="id-foot">
+          <div><small>Member ID</small><b>${esc(memId)}</b></div>
+          <div class="id-qr" aria-hidden="true"><i></i><i class="e"></i><i></i><i class="e"></i><i></i><i></i><i></i><i class="e"></i><i></i></div>
+        </div>
+      </div>
+      <div class="id-face id-back">
+        <div class="id-sheen"></div>
+        <div class="id-stripe"></div>
+        <div class="id-back-logo">${YD_BACK_LOGO}</div>
+        <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
+      </div>
+    </div>
+    <div class="id-actions"><button type="button" class="id-flip">Flip card ↻</button><button type="button" class="id-copy">Copy Member ID</button></div>`;
+  if(pu)$('.id-photo',wrap).style.backgroundImage=`url("${pu}")`;
+  const card=$('.id-card',wrap);
+  const flip=()=>card.classList.toggle('flipped');
+  card.onclick=flip;
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  $('.id-flip',wrap).onclick=flip;
+  $('.id-copy',wrap).onclick=async function(){try{await navigator.clipboard.writeText(memId);this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy Member ID',1800)}catch{this.textContent='Select & copy'}};
+  if(!RM){
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      const base=card.classList.contains('flipped')?180:0;
+      card.style.transform=`rotateY(${base+x*18}deg) rotateX(${-y*14}deg)`;
+    });
+    card.addEventListener('pointerleave',()=>{card.style.transform=''});
+  }
+  const right=mk('div','ok-info');
+  const p1=mk('p','lede',`Thank you, ${esc(disp)}. Your creator pass is ready — click the card to flip it.`);
   const cm=d.commMethod||'email';
-  const nx=mk('div','next',`<div><b>01</b><span>Our team reads every profile personally, usually within a week or two.</span></div><div><b>02</b><span>We'll reach out on <u>${esc(cm)}</u>${d.email?` (${esc(d.businessEmail||d.email)})`:''} if we see a good fit or have questions.</span></div><div><b>03</b><span>You can reply to our original message any time to update something.</span></div>`);
+  const nx=mk('div','next',`<div><b>01</b><span>Our team reads every profile personally, usually within a week or two.</span></div><div><b>02</b><span>We'll reach out on <u>${esc(cm)}</u>${d.email?` (${esc(d.businessEmail||d.email)})`:''} if we see a good fit or have questions.</span></div><div><b>03</b><span>Save your Member ID (<b>${esc(memId)}</b>) or reply to our original message any time.</span></div>`);
   const fine=mk('p','fine',"Joining the network doesn't guarantee brand collaborations or earnings. Opportunities are considered case by case, depending on fit.");
-  [p1,ref,nx,fine].forEach(x=>{x.style.opacity=0;sc.append(x);items.push(x)});
+  right.append(p1,nx,fine);
+  grid.append(wrap,right);
+  sc.append(grid);items.push(grid);
 }
