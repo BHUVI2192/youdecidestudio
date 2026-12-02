@@ -434,30 +434,22 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <div class="id-head">
-          <div class="id-head-l"><span class="id-mini">${YD_MINI_LOGO}</span><span class="id-brand">YouDecide<br><small>Creator Network</small></span></div>
-          <span class="id-badge">2026 Pass</span>
-        </div>
-        <div class="id-mid">
-          <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
-          <div class="id-side">
-            <span>VERIFIED</span>
-            <b>${esc(d.primaryCategory||'CREATOR')}</b>
-            ${d.igFollowers?`<small>${esc(fmtNum(d.igFollowers))} followers</small>`:'<small>INVITED</small>'}
-          </div>
-        </div>
+        <span class="id-arch-tag">2026 PASS</span>
+        <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
         <div class="id-info">
           <h3>${esc(full)}</h3>
           <p>${d.igUsername?'@'+esc(d.igUsername):'Creator Network'}</p>
+          <div class="id-rule"><span>${esc(d.primaryCategory||'Creator')}</span></div>
         </div>
-        <div class="id-foot">
+        <div class="id-arch-foot">
           <div><small>Member ID</small><b>${esc(memId)}</b></div>
-          <div class="id-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="id-mini">${YD_MINI_LOGO}</span>
         </div>
       </div>
       <div class="id-face id-back">
-        <div class="id-stripe"></div>
-        <div class="id-back-logo">${YD_BACK_LOGO}</div>
+        <div class="id-back-ring">
+          <div class="id-back-logo">${YD_BACK_LOGO}</div>
+        </div>
         <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
       </div>
     </div>
