@@ -424,7 +424,7 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
-const YD_BACK_LOGO=`<svg viewBox="0 0 120 110" aria-label="YouDecide"><path d="M16 14h19l15 36 15-36h19L59 74c-4 10-12 16-24 16H22V74h10c5 0 9-2 11-7l1-3L16 14z" fill="#fff"/><circle cx="92" cy="60" r="15" fill="#fff"/></svg>`;
+const YD_BACK_LOGO=`<svg viewBox="-9 -566 839 746" aria-label="YouDecide"><path fill="#FFFFFF" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle fill="#1920F0" cx="665" cy="-135" r="135"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;

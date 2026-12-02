@@ -53,6 +53,7 @@ b{font-weight:inherit}
 .btn:hover svg{transform:translateX(3px)}
 .btn svg path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dark-nav #nav .logo{color:#fff}
+.dark-nav #nav .logo .yd-dot{fill:#FFD166}
 .dark-nav #nav .links a{color:var(--sb-200)}
 .dark-nav #nav .links a.cur,.dark-nav #nav .links a:hover{color:#fff}
 .dark-nav #nav .btn{background:#fff;color:var(--sb-500)}
@@ -392,9 +393,9 @@ b{font-weight:inherit}
 
 /* overlays */
 #curtain{position:fixed;inset:0;z-index:90;background:var(--dark);clip-path:inset(100% 0 0 0);pointer-events:none}
-#pre{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .6s,visibility .6s}
+#pre{position:fixed;inset:0;z-index:100;background:#171717;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
 #pre.off{opacity:0;visibility:hidden}
-#pre svg{width:56px;height:56px;animation:pulse 1.4s infinite}
+#pre video{width:min(360px,76vw);height:auto;display:block;pointer-events:none}
 #gate{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;place-items:center;padding:30px;text-align:center}
 #gate.on{display:grid}
 #join{position:fixed;inset:0;z-index:85;background:var(--sb-500);color:#fff;display:none;align-items:flex-start;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));overflow-y:auto}
@@ -483,8 +484,8 @@ b{font-weight:inherit}
 </style>
 </head>
 <body>
-<div id="pre" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12l11 15 11-15M24 27v11"/></svg></div>
-<div id="gate" role="alert"><div><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto"><path d="M13 12l11 15 11-15M24 27v11"/></svg><h1 id="gateH">This invitation isn't active.</h1><p id="gateP">The link may have expired or been mistyped. Reply to the message that brought you here and we'll send a fresh one.</p></div></div>
+<div id="pre" aria-hidden="true"><video id="preVid" src="/assets/logo-reveal-dark.mp4" autoplay muted playsinline preload="auto"></video></div>
+<div id="gate" role="alert"><div><svg width="52" height="46" viewBox="-9 -566 839 746" style="margin:0 auto" aria-hidden="true"><path fill="#0A0B38" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle fill="#1920F0" cx="665" cy="-135" r="135"/></svg><h1 id="gateH">This invitation isn't active.</h1><p id="gateP">The link may have expired or been mistyped. Reply to the message that brought you here and we'll send a fresh one.</p></div></div>
 <div id="join" role="dialog" aria-labelledby="joinH">
   <div class="join-box">
     <div class="eyebrow"><span>YouDecide Studio</span><i></i><span>Creator Network</span></div>
@@ -504,7 +505,7 @@ b{font-weight:inherit}
 <div id="demoTag" hidden>Demo mode · data stays in this browser</div>
 
 <nav id="nav" aria-label="Primary">
-  <a class="logo" href="#top" id="logo" aria-label="YouDecide Studio home"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8l14 19L38 8"/><path d="M24 27v13"/><circle cx="24" cy="42" r="2.6" fill="currentColor" stroke="none"/></svg></a>
+  <a class="logo" href="#top" id="logo" aria-label="YouDecide Studio home"><svg viewBox="-9 -566 839 746" aria-hidden="true"><path class="yd-y" fill="currentColor" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle class="yd-dot" fill="#1920F0" cx="665" cy="-135" r="135"/></svg></a>
   <div class="links" id="navLinks">
     <a href="#top" data-go="top" class="cur">Home</a>
     <a href="#journey" data-go="journey">The Journey</a>
@@ -1466,7 +1467,7 @@ async function submit(){
 }
 
 /* ───────── success (stage 10) ───────── */
-const YD_BACK_LOGO=`<svg viewBox="0 0 120 110" aria-label="YouDecide"><path d="M16 14h19l15 36 15-36h19L59 74c-4 10-12 16-24 16H22V74h10c5 0 9-2 11-7l1-3L16 14z" fill="#fff"/><circle cx="92" cy="60" r="15" fill="#fff"/></svg>`;
+const YD_BACK_LOGO=`<svg viewBox="-9 -566 839 746" aria-label="YouDecide"><path fill="#FFFFFF" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle fill="#1920F0" cx="665" cy="-135" r="135"/></svg>`;
 function buildSuccess(sc,items){
   const d=F.data,disp=d.preferredName||HL.name,full=d.fullName||disp,memId=F.reference||'YD-2026-MEMBER';
   const pu=F.previews.photo||F.fileUrls.photo;
@@ -1548,9 +1549,23 @@ function setHeroCopy(res,mode){
   $('#heroCta span').textContent=lab;if(mode!=='new')$('#navCta span').textContent=mode==='done'?'View confirmation':'Continue profile';
 }
 
+function hidePre(){
+  const p=$('#pre'),v=$('#preVid');
+  if(!p||p.classList.contains('off'))return Promise.resolve();
+  if(RM||!v){p.classList.add('off');return Promise.resolve()}
+  return new Promise(res=>{
+    let done=false;
+    const fin=()=>{if(done)return;done=true;p.classList.add('off');res()};
+    v.addEventListener('ended',fin,{once:true});
+    v.addEventListener('error',fin,{once:true});
+    const pl=v.play();if(pl&&pl.catch)pl.catch(fin);
+    setTimeout(fin,3350);
+  });
+}
+
 function openJoin(){
   const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),em=$('#j_email'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
-  j.classList.add('on');$('#pre').classList.add('off');
+  hidePre().then(()=>{j.classList.add('on');setTimeout(()=>nm.focus(),150)});
   const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
   ig.addEventListener('input',()=>{syncIg();err.textContent=''});
   nm.addEventListener('input',()=>{err.textContent=''});
@@ -1620,8 +1635,8 @@ async function boot(){
     const sh=$('#scrollHint');if(sh)sh.style.opacity=0;
   }
   el.pw.forEach(w=>w.style.opacity=0);
-  $('#pre').classList.add('off');
-  T0=performance.now()+250;
+  await hidePre();
+  T0=performance.now()+180;
   if(RM){finishIntro()}
   requestAnimationFrame(frame);
   if(F.resumed&&!F.submitted)setTimeout(()=>toast('Welcome back. We picked up where you left off.',4200),RM?400:6200);

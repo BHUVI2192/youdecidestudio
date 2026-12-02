@@ -27,9 +27,23 @@ function setHeroCopy(res,mode){
   $('#heroCta span').textContent=lab;if(mode!=='new')$('#navCta span').textContent=mode==='done'?'View confirmation':'Continue profile';
 }
 
+function hidePre(){
+  const p=$('#pre'),v=$('#preVid');
+  if(!p||p.classList.contains('off'))return Promise.resolve();
+  if(RM||!v){p.classList.add('off');return Promise.resolve()}
+  return new Promise(res=>{
+    let done=false;
+    const fin=()=>{if(done)return;done=true;p.classList.add('off');res()};
+    v.addEventListener('ended',fin,{once:true});
+    v.addEventListener('error',fin,{once:true});
+    const pl=v.play();if(pl&&pl.catch)pl.catch(fin);
+    setTimeout(fin,3350);
+  });
+}
+
 function openJoin(){
   const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),em=$('#j_email'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
-  j.classList.add('on');$('#pre').classList.add('off');
+  hidePre().then(()=>{j.classList.add('on');setTimeout(()=>nm.focus(),150)});
   const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
   ig.addEventListener('input',()=>{syncIg();err.textContent=''});
   nm.addEventListener('input',()=>{err.textContent=''});
@@ -99,8 +113,8 @@ async function boot(){
     const sh=$('#scrollHint');if(sh)sh.style.opacity=0;
   }
   el.pw.forEach(w=>w.style.opacity=0);
-  $('#pre').classList.add('off');
-  T0=performance.now()+250;
+  await hidePre();
+  T0=performance.now()+180;
   if(RM){finishIntro()}
   requestAnimationFrame(frame);
   if(F.resumed&&!F.submitted)setTimeout(()=>toast('Welcome back. We picked up where you left off.',4200),RM?400:6200);

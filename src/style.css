@@ -33,6 +33,7 @@ b{font-weight:inherit}
 .btn:hover svg{transform:translateX(3px)}
 .btn svg path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dark-nav #nav .logo{color:#fff}
+.dark-nav #nav .logo .yd-dot{fill:#FFD166}
 .dark-nav #nav .links a{color:var(--sb-200)}
 .dark-nav #nav .links a.cur,.dark-nav #nav .links a:hover{color:#fff}
 .dark-nav #nav .btn{background:#fff;color:var(--sb-500)}
@@ -372,9 +373,9 @@ b{font-weight:inherit}
 
 /* overlays */
 #curtain{position:fixed;inset:0;z-index:90;background:var(--dark);clip-path:inset(100% 0 0 0);pointer-events:none}
-#pre{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .6s,visibility .6s}
+#pre{position:fixed;inset:0;z-index:100;background:#171717;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
 #pre.off{opacity:0;visibility:hidden}
-#pre svg{width:56px;height:56px;animation:pulse 1.4s infinite}
+#pre video{width:min(360px,76vw);height:auto;display:block;pointer-events:none}
 #gate{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;place-items:center;padding:30px;text-align:center}
 #gate.on{display:grid}
 #join{position:fixed;inset:0;z-index:85;background:var(--sb-500);color:#fff;display:none;align-items:flex-start;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));overflow-y:auto}
