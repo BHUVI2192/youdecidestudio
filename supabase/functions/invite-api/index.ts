@@ -239,12 +239,67 @@ Deno.serve(async (req) => {
           service: "gmail",
           auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
         });
+        const safeFirst = escHtml(first);
+        const safeUrl = escHtml(inviteUrl);
         await tx.sendMail({
           from: `"${GMAIL_FROM_NAME}" <${GMAIL_USER}>`,
           to: email,
           subject: `${first}, your YouDecide Studio creator invitation`,
-          text: `Hey ${first},\n\nHere is your personal YouDecide Studio creator onboarding link:\n${inviteUrl}\n\nYour progress saves automatically as you go, so you can pause anytime and use this same link to pick up right where you left off.\n\n— YouDecide Studio`,
-          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#F5F5FF;color:#0A0B38;border-radius:18px"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1920F0;font-weight:700;margin:0 0 12px">YouDecide Studio · Creator Network</p><h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;margin:0 0 14px">Hey ${escHtml(first)}, your link is ready.</h1><p style="font-size:15px;line-height:1.6;color:#0D116D;margin:0 0 24px">Use the button below to open your creator onboarding profile. Your answers save automatically — if you pause halfway, just open this email and click the link again to resume right where you left off.</p><a href="${escHtml(inviteUrl)}" style="display:inline-block;background:#1920F0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:12px">Open my creator profile →</a><p style="font-size:12px;color:#4F5599;margin:24px 0 0;word-break:break-all">Or copy this link: ${escHtml(inviteUrl)}</p></div>`,
+          text: `Hey ${first},\n\nYou're invited to the YouDecide Studio Creator Network.\n\nOpen your creator profile (~10 mins, one question at a time):\n${inviteUrl}\n\nYour progress saves automatically — if you pause halfway, just open this email and click the link again to pick up right where you left off.\n\n— YouDecide Studio`,
+          html: `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#E5E7FF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#0A0B38">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #CCCFFF">
+  <tr>
+    <td style="background:#0A0B38;padding:22px 28px;border-bottom:3px solid #FFD166">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+          <td style="vertical-align:middle">
+            <table role="presentation" cellspacing="0" cellpadding="0">
+              <tr>
+                <td style="width:40px;height:40px;border-radius:11px;background:#1920F0;text-align:center;vertical-align:middle;font-family:Arial,sans-serif;font-weight:800;font-size:21px;color:#FFFFFF;letter-spacing:-1px">Y<span style="color:#FFD166">.</span></td>
+                <td style="padding-left:12px;vertical-align:middle">
+                  <div style="font-size:13px;font-weight:700;letter-spacing:.16em;color:#FFFFFF;text-transform:uppercase">YouDecide Studio</div>
+                  <div style="font-size:11px;letter-spacing:.12em;color:#99A0FF;text-transform:uppercase;margin-top:2px">Creator Network</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+          <td align="right" style="vertical-align:middle">
+            <span style="display:inline-block;padding:5px 11px;border-radius:999px;background:#FFD166;color:#0A0B38;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Invited</span>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="background:#1920F0;padding:26px 28px 24px;color:#FFFFFF">
+      <h1 style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:28px;line-height:1.18;color:#FFFFFF">Hey ${safeFirst}, your pass is waiting.</h1>
+      <p style="margin:0;font-size:14.5px;line-height:1.55;color:#E5E7FF">Your personal creator onboarding link is ready. Take your time — it only takes about 10 minutes.</p>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:26px 28px 28px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;background:#F5F5FF;border-radius:14px;border:1px solid #E5E7FF">
+        <tr><td style="padding:14px 18px;font-size:14px;line-height:1.55;color:#0A0B38"><b style="color:#1920F0">01 ·</b> One question at a time, built around your creative story.</td></tr>
+        <tr><td style="padding:0 18px 14px;font-size:14px;line-height:1.55;color:#0A0B38"><b style="color:#1920F0">02 ·</b> Drafts save automatically — pause and resume anytime from this email.</td></tr>
+        <tr><td style="padding:0 18px 14px;font-size:14px;line-height:1.55;color:#0A0B38"><b style="color:#1920F0">03 ·</b> Get your verified <b>YouDecide Creator Pass</b> at the end.</td></tr>
+      </table>
+      <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 22px">
+        <tr>
+          <td style="border-radius:12px;background:#1920F0">
+            <a href="${safeUrl}" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none">Open my creator profile →</a>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0;font-size:12.5px;line-height:1.55;color:#4F5599;word-break:break-all">Or copy your personal link:<br><a href="${safeUrl}" style="color:#1920F0;text-decoration:underline">${safeUrl}</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:16px 28px;background:#F5F5FF;border-top:1px solid #E5E7FF;font-size:12px;color:#4F5599">
+      YouDecide Studio · Keep this email to return to your profile anytime.
+    </td>
+  </tr>
+</table>
+</body></html>`,
         });
         emailSent = true;
       } catch (mailErr) {
