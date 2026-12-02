@@ -433,7 +433,6 @@ function buildSuccess(sc,items){
   wrap.innerHTML=`<div class="lanyard-strap"></div><div class="lanyard-tag"></div>
     <div class="id-card" role="button" tabindex="0" aria-label="Creator ID pass. Click to flip.">
       <div class="id-face id-front">
-        <div class="id-sheen"></div>
         <div class="id-top"><span class="id-brand">YouDecide Studio</span><span class="id-badge">Creator Pass</span></div>
         <div class="id-photo">${pu?'':esc((full||'?').charAt(0).toUpperCase())}</div>
         <div class="id-info">
@@ -447,7 +446,6 @@ function buildSuccess(sc,items){
         </div>
       </div>
       <div class="id-face id-back">
-        <div class="id-sheen"></div>
         <div class="id-stripe"></div>
         <div class="id-back-logo">${YD_BACK_LOGO}</div>
         <div class="id-back-meta">Official Creator Network<b>${esc(memId)}</b></div>
