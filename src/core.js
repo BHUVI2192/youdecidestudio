@@ -55,12 +55,12 @@ const API=(()=>{
     const key=()=>'demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key())||'null');
     const nm=()=>ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     return {
-      async requestInvite(name,ig){
+      async requestInvite(name,ig,email){
         await sleep(300);
         const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'creator';
-        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),igUsername:ig,igUrl:'https://instagram.com/'+ig};
+        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),email,igUsername:ig,igUrl:'https://instagram.com/'+ig};
         localStorage.setItem(LS+'demo:'+slug,JSON.stringify({data:d,stage:2,ts:Date.now()}));
-        return {ok:true,slug,token:'demo',path:'/?demo='+slug};
+        return {ok:true,slug,token:'demo',path:'/?demo='+slug,emailSent:false};
       },
       async validate(){await sleep(250);const s=read()||{};return {name:s.data?.fullName||nm(),email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
       async save(data,stage){const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
@@ -74,7 +74,7 @@ const API=(()=>{
     const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http_'+r.status);e.code=j.error||r.status;e.body=j;throw e}return j;
   };
   return {
-    requestInvite:(name,igUsername)=>call({action:'request_invite',name,igUsername}),
+    requestInvite:(name,igUsername,email)=>call({action:'request_invite',name,igUsername,email,siteUrl:location.origin}),
     validate:()=>call({action:'validate'}),
     save:(data,stage)=>call({action:'save',data,stage}),
     submit:data=>call({action:'submit',data}),

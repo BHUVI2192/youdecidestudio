@@ -472,6 +472,7 @@ b{font-weight:inherit}
     <p class="lede">Enter your name and Instagram handle to verify your profile and unlock your personal invitation link.</p>
     <form id="joinForm" novalidate>
       <div class="q"><label for="j_name">Your full name<span class="req">*</span></label><div class="inp"><input id="j_name" type="text" placeholder="e.g. Rahul Sharma" autocomplete="name" maxlength="80" required></div></div>
+      <div class="q"><label for="j_email">Your email address<span class="req">*</span></label><span class="hint">We'll send your personal link here so you can pause and resume anytime.</span><div class="inp"><input id="j_email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="120" required></div></div>
       <div class="q"><label for="j_ig">Instagram handle or link<span class="req">*</span></label><span class="hint">Type your @username or paste your profile URL.</span><div class="inp pfx"><span class="pre-t">@</span><input id="j_ig" type="text" placeholder="yourhandle or instagram.com/yourhandle" autocomplete="off" required></div><div class="ig-prev" id="j_prev" hidden><span>Profile link: </span><a id="j_lnk" target="_blank" rel="noopener noreferrer"></a></div></div>
       <p class="err" id="j_err" role="alert"></p>
       <div class="acts"><button type="submit" class="btn" id="j_btn"><span>Get my invitation</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
@@ -595,12 +596,12 @@ const API=(()=>{
     const key=()=>'demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key())||'null');
     const nm=()=>ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     return {
-      async requestInvite(name,ig){
+      async requestInvite(name,ig,email){
         await sleep(300);
         const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'creator';
-        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),igUsername:ig,igUrl:'https://instagram.com/'+ig};
+        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),email,igUsername:ig,igUrl:'https://instagram.com/'+ig};
         localStorage.setItem(LS+'demo:'+slug,JSON.stringify({data:d,stage:2,ts:Date.now()}));
-        return {ok:true,slug,token:'demo',path:'/?demo='+slug};
+        return {ok:true,slug,token:'demo',path:'/?demo='+slug,emailSent:false};
       },
       async validate(){await sleep(250);const s=read()||{};return {name:s.data?.fullName||nm(),email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
       async save(data,stage){const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
@@ -614,7 +615,7 @@ const API=(()=>{
     const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http_'+r.status);e.code=j.error||r.status;e.body=j;throw e}return j;
   };
   return {
-    requestInvite:(name,igUsername)=>call({action:'request_invite',name,igUsername}),
+    requestInvite:(name,igUsername,email)=>call({action:'request_invite',name,igUsername,email,siteUrl:location.origin}),
     validate:()=>call({action:'validate'}),
     save:(data,stage)=>call({action:'save',data,stage}),
     submit:data=>call({action:'submit',data}),
@@ -1528,23 +1529,26 @@ function setHeroCopy(res,mode){
 }
 
 function openJoin(){
-  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
+  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),em=$('#j_email'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
   j.classList.add('on');$('#pre').classList.add('off');
   const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
   ig.addEventListener('input',()=>{syncIg();err.textContent=''});
   nm.addEventListener('input',()=>{err.textContent=''});
+  em.addEventListener('input',()=>{err.textContent=''});
   f.onsubmit=async e=>{
     e.preventDefault();err.textContent='';
-    const name=nm.value.trim(),u=syncIg();
+    const name=nm.value.trim(),email=em.value.trim().toLowerCase(),u=syncIg();
     if(name.length<2){err.textContent='Please enter your full name.';nm.focus();return}
+    if(!RE.email.test(email)){err.textContent='Please enter a valid email address.';em.focus();return}
     if(!u||!/^[a-z0-9._]{1,30}$/.test(u)){err.textContent='Please enter a valid Instagram username or link.';ig.focus();return}
-    btn.disabled=true;$('span',btn).textContent='Creating your link…';
+    btn.disabled=true;$('span',btn).textContent='Creating & emailing link…';
     try{
-      const r=await API.requestInvite(name,u);
+      const r=await API.requestInvite(name,u,email);
       setRoute(r.slug,r.token);
       try{history.replaceState(null,'',r.path)}catch{}
       j.classList.remove('on');
       boot();
+      if(r.emailSent)setTimeout(()=>toast('We also sent your personal link to '+email,4500),1200);
     }catch(ex){
       btn.disabled=false;$('span',btn).textContent='Get my invitation';
       err.textContent=ex.code==='rate_limited'?'Too many attempts. Please wait a moment and try again.':'Could not create your link. Please check your details and try again.';

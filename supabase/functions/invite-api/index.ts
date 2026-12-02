@@ -4,9 +4,13 @@
 //
 // Actions: validate · save · sign_upload · submit
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import nodemailer from "npm:nodemailer@6.9.15";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GMAIL_USER = Deno.env.get("GMAIL_USER") ?? "";
+const GMAIL_APP_PASSWORD = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
+const GMAIL_FROM_NAME = Deno.env.get("GMAIL_FROM_NAME") ?? "YouDecide Studio";
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const BUCKET = "creator-uploads";
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
@@ -178,17 +182,19 @@ Deno.serve(async (req) => {
   if (action === "request_invite") {
     if (limited("req:" + ip, 10)) return json(req, { error: "rate_limited" }, 429);
     const name = clean(body.name, 80);
+    const email = clean(body.email, 120).toLowerCase();
     const igRaw = clean(body.igUsername, 120)
       .replace(/^(?:https?:\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\//i, "")
       .replace(/^@/, "")
       .replace(/[/?#].*$/, "")
       .toLowerCase();
     if (name.length < 2) return json(req, { error: "bad_name" }, 400);
+    if (!EMAIL.test(email)) return json(req, { error: "bad_email" }, 400);
     if (!/^[a-z0-9._]{1,30}$/.test(igRaw)) return json(req, { error: "bad_ig" }, 400);
 
     const { data: created, error: rpcErr } = await db.rpc("admin_create_invitation", {
       p_name: name,
-      p_email: null,
+      p_email: email,
       p_source: "instagram_reel",
       p_note: "@" + igRaw,
     });
@@ -200,6 +206,7 @@ Deno.serve(async (req) => {
       const prefill = {
         fullName: name,
         preferredName: name.split(" ")[0].slice(0, 40),
+        email,
         igUsername: igRaw,
         igUrl: `https://instagram.com/${igRaw}`,
       };
@@ -207,10 +214,36 @@ Deno.serve(async (req) => {
         invitation_id: invRow.id,
         draft: prefill,
         full_name: name,
+        email,
         instagram: igRaw,
       });
     }
-    return json(req, { ok: true, slug: row.slug, token: row.token, path: row.path });
+
+    let baseUrl = "";
+    const rawSite = clean(body.siteUrl ?? req.headers.get("origin") ?? "", 200);
+    try { const u = new URL(rawSite); if (u.protocol === "https:" || u.protocol === "http:") baseUrl = u.origin; } catch {}
+    const inviteUrl = baseUrl ? `${baseUrl}${row.path}` : row.path;
+    const first = name.split(" ")[0];
+    let emailSent = false;
+    if (GMAIL_USER && GMAIL_APP_PASSWORD && baseUrl) {
+      try {
+        const tx = nodemailer.createTransport({
+          service: "gmail",
+          auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+        });
+        await tx.sendMail({
+          from: `"${GMAIL_FROM_NAME}" <${GMAIL_USER}>`,
+          to: email,
+          subject: `${first}, your YouDecide Studio creator invitation`,
+          text: `Hey ${first},\n\nHere is your personal YouDecide Studio creator onboarding link:\n${inviteUrl}\n\nYour progress saves automatically as you go, so you can pause anytime and use this same link to pick up right where you left off.\n\n— YouDecide Studio`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#F5F5FF;color:#0A0B38;border-radius:18px"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1920F0;font-weight:700;margin:0 0 12px">YouDecide Studio · Creator Network</p><h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;margin:0 0 14px">Hey ${first}, your link is ready.</h1><p style="font-size:15px;line-height:1.6;color:#0D116D;margin:0 0 24px">Use the button below to open your creator onboarding profile. Your answers save automatically — if you pause halfway, just open this email and click the link again to resume right where you left off.</p><a href="${inviteUrl}" style="display:inline-block;background:#1920F0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:12px">Open my creator profile →</a><p style="font-size:12px;color:#4F5599;margin:24px 0 0;word-break:break-all">Or copy this link: ${inviteUrl}</p></div>`,
+        });
+        emailSent = true;
+      } catch (mailErr) {
+        console.error("sendMail failed:", mailErr);
+      }
+    }
+    return json(req, { ok: true, slug: row.slug, token: row.token, path: row.path, emailSent });
   }
   if (typeof slug !== "string") return json(req, { error: "invalid" }, 400);
   if (action === "validate" && limited("v:" + ip, 20)) return json(req, { error: "rate_limited" }, 429);

@@ -28,23 +28,26 @@ function setHeroCopy(res,mode){
 }
 
 function openJoin(){
-  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
+  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),em=$('#j_email'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
   j.classList.add('on');$('#pre').classList.add('off');
   const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
   ig.addEventListener('input',()=>{syncIg();err.textContent=''});
   nm.addEventListener('input',()=>{err.textContent=''});
+  em.addEventListener('input',()=>{err.textContent=''});
   f.onsubmit=async e=>{
     e.preventDefault();err.textContent='';
-    const name=nm.value.trim(),u=syncIg();
+    const name=nm.value.trim(),email=em.value.trim().toLowerCase(),u=syncIg();
     if(name.length<2){err.textContent='Please enter your full name.';nm.focus();return}
+    if(!RE.email.test(email)){err.textContent='Please enter a valid email address.';em.focus();return}
     if(!u||!/^[a-z0-9._]{1,30}$/.test(u)){err.textContent='Please enter a valid Instagram username or link.';ig.focus();return}
-    btn.disabled=true;$('span',btn).textContent='Creating your link…';
+    btn.disabled=true;$('span',btn).textContent='Creating & emailing link…';
     try{
-      const r=await API.requestInvite(name,u);
+      const r=await API.requestInvite(name,u,email);
       setRoute(r.slug,r.token);
       try{history.replaceState(null,'',r.path)}catch{}
       j.classList.remove('on');
       boot();
+      if(r.emailSent)setTimeout(()=>toast('We also sent your personal link to '+email,4500),1200);
     }catch(ex){
       btn.disabled=false;$('span',btn).textContent='Get my invitation';
       err.textContent=ex.code==='rate_limited'?'Too many attempts. Please wait a moment and try again.':'Could not create your link. Please check your details and try again.';
