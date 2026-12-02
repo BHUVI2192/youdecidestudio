@@ -82,7 +82,7 @@ const STAGES={
 const STAGE_NAMES={1:'Hello',2:'About you',3:'Your identity',4:'Your audience',5:'Collaborations',6:'Expectations',7:'Professional',8:'Creative vision',9:'Review',10:'Confirmed'};
 
 const F={stage:2,qIdx:0,max:2,data:{},submitted:false,reference:null,returnToReview:false,previews:{},fileUrls:{},timer:null,busy:false,lastSaved:0,name:'',resumed:false,ready:false,play:null,entered:false};
-const LKEY='yd:draft:'+ROUTE.slug;
+const lkey=()=>'yd:draft:'+ROUTE.slug;
 const RE={email:/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/,tel:/^\+?[0-9 ()-]{7,18}$/};
 const flatItem=item=>item.row?item.fields:item.type==='group'?item.fields.map(x=>({...x,type:'num',group:item})):[item];
 const flat=n=>STAGES[n].fields.flatMap(flatItem);
@@ -126,7 +126,7 @@ function validateStage(n,show=true){
 /* ───────── autosave + draft recovery ───────── */
 function cleanData(){const o={};Object.entries(F.data).forEach(([k,v])=>{if(isEmpty(v)||v===false)return;o[k]=(v&&v.path)?{path:v.path,name:v.name,size:v.size,mime:v.mime}:v});return o}
 function touch(){
-  try{localStorage.setItem(LKEY,JSON.stringify({data:cleanData(),stage:F.stage,qIdx:F.qIdx,ready:F.ready,ts:Date.now()}))}catch{}
+  try{localStorage.setItem(lkey(),JSON.stringify({data:cleanData(),stage:F.stage,qIdx:F.qIdx,ready:F.ready,ts:Date.now()}))}catch{}
   clearTimeout(F.timer);setSave('dirty');F.timer=setTimeout(saveNow,900);
 }
 async function saveNow(){
@@ -413,7 +413,7 @@ async function submit(){
   if(F.data.consent!=='yes'){showErr({id:'consent'},'Please confirm to submit.');$('.q[data-f="consent"]').scrollIntoView({block:'center',behavior:'smooth'});return}
   const btn=$('.acts .btn');btn.disabled=true;$('span',btn).textContent='Sending…';
   try{
-    const r=await API.submit(cleanData());F.submitted=true;F.reference=r.reference;try{localStorage.removeItem(LKEY)}catch{}
+    const r=await API.submit(cleanData());F.submitted=true;F.reference=r.reference;try{localStorage.removeItem(lkey())}catch{}
     document.body.classList.add('submitted');renderStage(10);scrollToStage();
   }catch(e){
     btn.disabled=false;$('span',btn).textContent='Submit my profile';

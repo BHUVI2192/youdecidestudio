@@ -364,6 +364,28 @@ b{font-weight:inherit}
 #pre svg{width:56px;height:56px;animation:pulse 1.4s infinite}
 #gate{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;place-items:center;padding:30px;text-align:center}
 #gate.on{display:grid}
+#join{position:fixed;inset:0;z-index:85;background:var(--sb-500);color:#fff;display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+#join.on{display:flex}
+.join-box{width:100%;max-width:560px}
+.join-box .eyebrow{color:var(--sb-200)}
+.join-box .eyebrow i{background:var(--sb-300)}
+.join-box .ob-h{font-size:clamp(36px,5vw,64px);margin-bottom:16px}
+.join-box .ob-h em{color:var(--sb-200)}
+.join-box .lede{color:var(--sb-100);margin-bottom:30px}
+.join-box form{display:flex;flex-direction:column;gap:24px}
+.join-box .q>label{color:#fff}
+.join-box .q .req{color:#FFE066}
+.join-box .q .hint{color:var(--sb-200)}
+.join-box .inp input{color:#fff;border-bottom-color:rgba(255,255,255,.38)}
+.join-box .inp input::placeholder{color:rgba(229,231,255,.55)}
+.join-box .inp::after{background:#fff}
+.join-box .inp .pre-t{color:var(--sb-200)}
+.join-box .ig-prev{background:rgba(10,11,56,.28);color:var(--sb-100)}
+.join-box .ig-prev a{color:#fff}
+.join-box .err{color:#FFE066;font-size:13.5px;font-weight:500;min-height:18px}
+.join-box .acts{margin-top:8px}
+.join-box .btn{background:#fff;color:var(--sb-500);height:54px;padding:0 26px;border-radius:15px}
+.join-box .btn:hover{background:var(--sb-100)}
 #gate h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.025em;margin:20px 0 16px}
 #gate p{max-width:460px;margin:0 auto;color:var(--sub);line-height:1.55;font-weight:400}
 #toast{position:fixed;left:50%;bottom:26px;z-index:95;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:14px;font-size:14.5px;font-weight:500;transition:all .5s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
@@ -410,6 +432,19 @@ b{font-weight:inherit}
 <body>
 <div id="pre" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12l11 15 11-15M24 27v11"/></svg></div>
 <div id="gate" role="alert"><div><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto"><path d="M13 12l11 15 11-15M24 27v11"/></svg><h1 id="gateH">This invitation isn't active.</h1><p id="gateP">The link may have expired or been mistyped. Reply to the message that brought you here and we'll send a fresh one.</p></div></div>
+<div id="join" role="dialog" aria-labelledby="joinH">
+  <div class="join-box">
+    <div class="eyebrow"><span>YouDecide Studio</span><i></i><span>Creator Network</span></div>
+    <h1 id="joinH" class="ob-h">Join the <em>creator network.</em></h1>
+    <p class="lede">Enter your name and Instagram handle to verify your profile and unlock your personal invitation link.</p>
+    <form id="joinForm" novalidate>
+      <div class="q"><label for="j_name">Your full name<span class="req">*</span></label><div class="inp"><input id="j_name" type="text" placeholder="e.g. Rahul Sharma" autocomplete="name" maxlength="80" required></div></div>
+      <div class="q"><label for="j_ig">Instagram handle or link<span class="req">*</span></label><span class="hint">Type your @username or paste your profile URL.</span><div class="inp pfx"><span class="pre-t">@</span><input id="j_ig" type="text" placeholder="yourhandle or instagram.com/yourhandle" autocomplete="off" required></div><div class="ig-prev" id="j_prev" hidden><span>Profile link: </span><a id="j_lnk" target="_blank" rel="noopener noreferrer"></a></div></div>
+      <p class="err" id="j_err" role="alert"></p>
+      <div class="acts"><button type="submit" class="btn" id="j_btn"><span>Get my invitation</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+    </form>
+  </div>
+</div>
 <div id="curtain"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="demoTag" hidden>Demo mode · data stays in this browser</div>
@@ -516,20 +551,28 @@ const ROUTE=(()=>{
   const q=new URLSearchParams(location.search);
   let m=location.pathname.match(/\/invite\/([^/?#]+)/)||location.hash.match(/#\/?invite\/([^/?#]+)/);
   let slug=m?decodeURIComponent(m[1]).toLowerCase():(q.get('invite')||q.get('demo')||'').toLowerCase();
-  if(!slug&&DEMO)slug='rahul';
+  if(!slug&&DEMO&&!q.has('join'))slug='rahul';
   return {slug:slug.replace(/[^a-z0-9-]/g,'').slice(0,63),token:q.get('t')||q.get('token')||''};
 })();
+function setRoute(slug,token){ROUTE.slug=slug;ROUTE.token=token||''}
 
 const API=(()=>{
   const LS='yd:';
   if(DEMO){ // everything stays in this browser – lets the whole flow run without a backend
-    const key='demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key)||'null');
-    const nm=ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const key=()=>'demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key())||'null');
+    const nm=()=>ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     return {
-      async validate(){await sleep(250);const s=read()||{};return {name:nm,email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
-      async save(data,stage){const s=read()||{};localStorage.setItem(LS+key,JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
+      async requestInvite(name,ig){
+        await sleep(300);
+        const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'creator';
+        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),igUsername:ig,igUrl:'https://instagram.com/'+ig};
+        localStorage.setItem(LS+'demo:'+slug,JSON.stringify({data:d,stage:2,ts:Date.now()}));
+        return {ok:true,slug,token:'demo',path:'/?demo='+slug};
+      },
+      async validate(){await sleep(250);const s=read()||{};return {name:s.data?.fullName||nm(),email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
+      async save(data,stage){const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
       async upload(kind,file,onp){for(let i=1;i<=10;i++){await sleep(40);onp&&onp(i/10)}return {path:`${ROUTE.slug}/${kind}-${Date.now()}-${file.name.replace(/[^\w.-]/g,'_')}`,name:file.name,size:file.size,mime:file.type}},
-      async submit(data){await sleep(900);const ref='YD-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();const s=read()||{};localStorage.setItem(LS+key,JSON.stringify({...s,data,stage:10,status:'submitted',reference:ref,ts:Date.now()}));return {ok:true,reference:ref}},
+      async submit(data){await sleep(900);const ref='YD-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage:10,status:'submitted',reference:ref,ts:Date.now()}));return {ok:true,reference:ref}},
     };
   }
   const url=`${CFG.supabaseUrl.replace(/\/$/,'')}/functions/v1/${CFG.functionName}`;
@@ -538,6 +581,7 @@ const API=(()=>{
     const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http_'+r.status);e.code=j.error||r.status;e.body=j;throw e}return j;
   };
   return {
+    requestInvite:(name,igUsername)=>call({action:'request_invite',name,igUsername}),
     validate:()=>call({action:'validate'}),
     save:(data,stage)=>call({action:'save',data,stage}),
     submit:data=>call({action:'submit',data}),
@@ -1026,7 +1070,7 @@ const STAGES={
 const STAGE_NAMES={1:'Hello',2:'About you',3:'Your identity',4:'Your audience',5:'Collaborations',6:'Expectations',7:'Professional',8:'Creative vision',9:'Review',10:'Confirmed'};
 
 const F={stage:2,qIdx:0,max:2,data:{},submitted:false,reference:null,returnToReview:false,previews:{},fileUrls:{},timer:null,busy:false,lastSaved:0,name:'',resumed:false,ready:false,play:null,entered:false};
-const LKEY='yd:draft:'+ROUTE.slug;
+const lkey=()=>'yd:draft:'+ROUTE.slug;
 const RE={email:/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/,tel:/^\+?[0-9 ()-]{7,18}$/};
 const flatItem=item=>item.row?item.fields:item.type==='group'?item.fields.map(x=>({...x,type:'num',group:item})):[item];
 const flat=n=>STAGES[n].fields.flatMap(flatItem);
@@ -1070,7 +1114,7 @@ function validateStage(n,show=true){
 /* ───────── autosave + draft recovery ───────── */
 function cleanData(){const o={};Object.entries(F.data).forEach(([k,v])=>{if(isEmpty(v)||v===false)return;o[k]=(v&&v.path)?{path:v.path,name:v.name,size:v.size,mime:v.mime}:v});return o}
 function touch(){
-  try{localStorage.setItem(LKEY,JSON.stringify({data:cleanData(),stage:F.stage,qIdx:F.qIdx,ready:F.ready,ts:Date.now()}))}catch{}
+  try{localStorage.setItem(lkey(),JSON.stringify({data:cleanData(),stage:F.stage,qIdx:F.qIdx,ready:F.ready,ts:Date.now()}))}catch{}
   clearTimeout(F.timer);setSave('dirty');F.timer=setTimeout(saveNow,900);
 }
 async function saveNow(){
@@ -1357,7 +1401,7 @@ async function submit(){
   if(F.data.consent!=='yes'){showErr({id:'consent'},'Please confirm to submit.');$('.q[data-f="consent"]').scrollIntoView({block:'center',behavior:'smooth'});return}
   const btn=$('.acts .btn');btn.disabled=true;$('span',btn).textContent='Sending…';
   try{
-    const r=await API.submit(cleanData());F.submitted=true;F.reference=r.reference;try{localStorage.removeItem(LKEY)}catch{}
+    const r=await API.submit(cleanData());F.submitted=true;F.reference=r.reference;try{localStorage.removeItem(lkey())}catch{}
     document.body.classList.add('submitted');renderStage(10);scrollToStage();
   }catch(e){
     btn.disabled=false;$('span',btn).textContent='Submit my profile';
@@ -1410,13 +1454,39 @@ function setHeroCopy(res,mode){
   $('#heroCta span').textContent=lab;if(mode!=='new')$('#navCta span').textContent=mode==='done'?'View confirmation':'Continue profile';
 }
 
-(async function boot(){
+function openJoin(){
+  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
+  j.classList.add('on');$('#pre').classList.add('off');
+  const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
+  ig.addEventListener('input',()=>{syncIg();err.textContent=''});
+  nm.addEventListener('input',()=>{err.textContent=''});
+  f.onsubmit=async e=>{
+    e.preventDefault();err.textContent='';
+    const name=nm.value.trim(),u=syncIg();
+    if(name.length<2){err.textContent='Please enter your full name.';nm.focus();return}
+    if(!u||!/^[a-z0-9._]{1,30}$/.test(u)){err.textContent='Please enter a valid Instagram username or link.';ig.focus();return}
+    btn.disabled=true;$('span',btn).textContent='Creating your link…';
+    try{
+      const r=await API.requestInvite(name,u);
+      setRoute(r.slug,r.token);
+      try{history.replaceState(null,'',r.path)}catch{}
+      j.classList.remove('on');
+      boot();
+    }catch(ex){
+      btn.disabled=false;$('span',btn).textContent='Get my invitation';
+      err.textContent=ex.code==='rate_limited'?'Too many attempts. Please wait a moment and try again.':'Could not create your link. Please check your details and try again.';
+    }
+  };
+  setTimeout(()=>nm.focus(),150);
+}
+
+async function boot(){
   try{history.scrollRestoration='manual'}catch{}
   story=$('#story');stage=$('#stage');hero=$('#hero');hl=$('#hl');man=$('#manifesto');track=$('#mTrack');onboardEl=$('#onboard');
   el.pw=$$('#procH .w');el.sw=$$('#skyTL .w, #skyBR .w');
   document.body.classList.toggle('rm',RM);
   if(DEMO)$('#demoTag').hidden=false;
-  if(!ROUTE.slug)return gate('invalid');
+  if(!ROUTE.slug)return openJoin();
   let res;
   try{[res]=await Promise.all([API.validate(),Promise.race([document.fonts.ready,sleep(1600)])])}
   catch(e){return gate(e.code)}
@@ -1424,7 +1494,7 @@ function setHeroCopy(res,mode){
   // ─── identity + draft recovery ───
   const name=String(res.name||'Creator').trim().slice(0,24);HL.name=name;HL.text=`Hey, ${name}.`;
   document.title=`${name}, you're invited · YouDecide Studio`;
-  let local=null;try{local=JSON.parse(localStorage.getItem(LKEY)||'null')}catch{}
+  let local=null;try{local=JSON.parse(localStorage.getItem(lkey())||'null')}catch{}
   const srvTs=res.updatedAt?(typeof res.updatedAt==='number'?res.updatedAt:Date.parse(res.updatedAt)):0;
   let data={...(res.draft||{})},st=res.stage||2;
   if(res.status!=='submitted'&&local&&local.ts>srvTs){data={...local.data};st=local.stage||st}
@@ -1479,7 +1549,8 @@ function setHeroCopy(res,mode){
   const sh=$('#scrollHint');if(sh)sh.onclick=()=>jumpY(GO.journey());
   new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting&&F.play){const p=F.play;F.play=null;p()}})},{threshold:.2}).observe($('#stageWrap'));
   if(location.hash==='#onboard'){sy=ty=S.obTop;if(lenis)lenis.scrollTo(S.obTop,{immediate:true});else scrollTo(0,S.obTop)}
-})();
+}
+boot();
 
 })();
 </script>

@@ -175,6 +175,43 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json(req, { error: "bad_json" }, 400); }
   if (JSON.stringify(body).length > 120_000) return json(req, { error: "too_large" }, 413);
   const { action, slug, token } = body ?? {};
+  if (action === "request_invite") {
+    if (limited("req:" + ip, 10)) return json(req, { error: "rate_limited" }, 429);
+    const name = clean(body.name, 80);
+    const igRaw = clean(body.igUsername, 120)
+      .replace(/^(?:https?:\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\//i, "")
+      .replace(/^@/, "")
+      .replace(/[/?#].*$/, "")
+      .toLowerCase();
+    if (name.length < 2) return json(req, { error: "bad_name" }, 400);
+    if (!/^[a-z0-9._]{1,30}$/.test(igRaw)) return json(req, { error: "bad_ig" }, 400);
+
+    const { data: created, error: rpcErr } = await db.rpc("admin_create_invitation", {
+      p_name: name,
+      p_email: null,
+      p_source: "instagram_reel",
+      p_note: "@" + igRaw,
+    });
+    const row = Array.isArray(created) ? created[0] : created;
+    if (rpcErr || !row?.slug || !row?.token) return json(req, { error: "create_failed" }, 500);
+
+    const { data: invRow } = await db.from("invitations").select("id").eq("slug", row.slug).single();
+    if (invRow) {
+      const prefill = {
+        fullName: name,
+        preferredName: name.split(" ")[0].slice(0, 40),
+        igUsername: igRaw,
+        igUrl: `https://instagram.com/${igRaw}`,
+      };
+      await db.from("creator_profiles").insert({
+        invitation_id: invRow.id,
+        draft: prefill,
+        full_name: name,
+        instagram: igRaw,
+      });
+    }
+    return json(req, { ok: true, slug: row.slug, token: row.token, path: row.path });
+  }
   if (typeof slug !== "string") return json(req, { error: "invalid" }, 400);
   if (action === "validate" && limited("v:" + ip, 20)) return json(req, { error: "rate_limited" }, 429);
 

@@ -44,20 +44,28 @@ const ROUTE=(()=>{
   const q=new URLSearchParams(location.search);
   let m=location.pathname.match(/\/invite\/([^/?#]+)/)||location.hash.match(/#\/?invite\/([^/?#]+)/);
   let slug=m?decodeURIComponent(m[1]).toLowerCase():(q.get('invite')||q.get('demo')||'').toLowerCase();
-  if(!slug&&DEMO)slug='rahul';
+  if(!slug&&DEMO&&!q.has('join'))slug='rahul';
   return {slug:slug.replace(/[^a-z0-9-]/g,'').slice(0,63),token:q.get('t')||q.get('token')||''};
 })();
+function setRoute(slug,token){ROUTE.slug=slug;ROUTE.token=token||''}
 
 const API=(()=>{
   const LS='yd:';
   if(DEMO){ // everything stays in this browser – lets the whole flow run without a backend
-    const key='demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key)||'null');
-    const nm=ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const key=()=>'demo:'+ROUTE.slug;const read=()=>JSON.parse(localStorage.getItem(LS+key())||'null');
+    const nm=()=>ROUTE.slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     return {
-      async validate(){await sleep(250);const s=read()||{};return {name:nm,email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
-      async save(data,stage){const s=read()||{};localStorage.setItem(LS+key,JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
+      async requestInvite(name,ig){
+        await sleep(300);
+        const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'creator';
+        const d={fullName:name,preferredName:name.split(' ')[0].slice(0,40),igUsername:ig,igUrl:'https://instagram.com/'+ig};
+        localStorage.setItem(LS+'demo:'+slug,JSON.stringify({data:d,stage:2,ts:Date.now()}));
+        return {ok:true,slug,token:'demo',path:'/?demo='+slug};
+      },
+      async validate(){await sleep(250);const s=read()||{};return {name:s.data?.fullName||nm(),email:null,status:s.status||'draft',stage:s.stage||2,draft:s.data||{},updatedAt:s.ts||0,reference:s.reference||null,fileUrls:{}}},
+      async save(data,stage){const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage,ts:Date.now()}));await sleep(220);return {ok:true,updatedAt:Date.now()}},
       async upload(kind,file,onp){for(let i=1;i<=10;i++){await sleep(40);onp&&onp(i/10)}return {path:`${ROUTE.slug}/${kind}-${Date.now()}-${file.name.replace(/[^\w.-]/g,'_')}`,name:file.name,size:file.size,mime:file.type}},
-      async submit(data){await sleep(900);const ref='YD-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();const s=read()||{};localStorage.setItem(LS+key,JSON.stringify({...s,data,stage:10,status:'submitted',reference:ref,ts:Date.now()}));return {ok:true,reference:ref}},
+      async submit(data){await sleep(900);const ref='YD-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();const s=read()||{};localStorage.setItem(LS+key(),JSON.stringify({...s,data,stage:10,status:'submitted',reference:ref,ts:Date.now()}));return {ok:true,reference:ref}},
     };
   }
   const url=`${CFG.supabaseUrl.replace(/\/$/,'')}/functions/v1/${CFG.functionName}`;
@@ -66,6 +74,7 @@ const API=(()=>{
     const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http_'+r.status);e.code=j.error||r.status;e.body=j;throw e}return j;
   };
   return {
+    requestInvite:(name,igUsername)=>call({action:'request_invite',name,igUsername}),
     validate:()=>call({action:'validate'}),
     save:(data,stage)=>call({action:'save',data,stage}),
     submit:data=>call({action:'submit',data}),

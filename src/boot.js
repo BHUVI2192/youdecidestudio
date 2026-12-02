@@ -27,13 +27,39 @@ function setHeroCopy(res,mode){
   $('#heroCta span').textContent=lab;if(mode!=='new')$('#navCta span').textContent=mode==='done'?'View confirmation':'Continue profile';
 }
 
-(async function boot(){
+function openJoin(){
+  const j=$('#join'),f=$('#joinForm'),nm=$('#j_name'),ig=$('#j_ig'),pv=$('#j_prev'),lnk=$('#j_lnk'),err=$('#j_err'),btn=$('#j_btn');
+  j.classList.add('on');$('#pre').classList.add('off');
+  const syncIg=()=>{const u=normIg(ig.value).toLowerCase();const ok=u&&/^[a-z0-9._]{1,30}$/.test(u);pv.hidden=!ok;if(ok){lnk.href='https://instagram.com/'+u;lnk.textContent='instagram.com/'+u+' ↗'}return u};
+  ig.addEventListener('input',()=>{syncIg();err.textContent=''});
+  nm.addEventListener('input',()=>{err.textContent=''});
+  f.onsubmit=async e=>{
+    e.preventDefault();err.textContent='';
+    const name=nm.value.trim(),u=syncIg();
+    if(name.length<2){err.textContent='Please enter your full name.';nm.focus();return}
+    if(!u||!/^[a-z0-9._]{1,30}$/.test(u)){err.textContent='Please enter a valid Instagram username or link.';ig.focus();return}
+    btn.disabled=true;$('span',btn).textContent='Creating your link…';
+    try{
+      const r=await API.requestInvite(name,u);
+      setRoute(r.slug,r.token);
+      try{history.replaceState(null,'',r.path)}catch{}
+      j.classList.remove('on');
+      boot();
+    }catch(ex){
+      btn.disabled=false;$('span',btn).textContent='Get my invitation';
+      err.textContent=ex.code==='rate_limited'?'Too many attempts. Please wait a moment and try again.':'Could not create your link. Please check your details and try again.';
+    }
+  };
+  setTimeout(()=>nm.focus(),150);
+}
+
+async function boot(){
   try{history.scrollRestoration='manual'}catch{}
   story=$('#story');stage=$('#stage');hero=$('#hero');hl=$('#hl');man=$('#manifesto');track=$('#mTrack');onboardEl=$('#onboard');
   el.pw=$$('#procH .w');el.sw=$$('#skyTL .w, #skyBR .w');
   document.body.classList.toggle('rm',RM);
   if(DEMO)$('#demoTag').hidden=false;
-  if(!ROUTE.slug)return gate('invalid');
+  if(!ROUTE.slug)return openJoin();
   let res;
   try{[res]=await Promise.all([API.validate(),Promise.race([document.fonts.ready,sleep(1600)])])}
   catch(e){return gate(e.code)}
@@ -41,7 +67,7 @@ function setHeroCopy(res,mode){
   // ─── identity + draft recovery ───
   const name=String(res.name||'Creator').trim().slice(0,24);HL.name=name;HL.text=`Hey, ${name}.`;
   document.title=`${name}, you're invited · YouDecide Studio`;
-  let local=null;try{local=JSON.parse(localStorage.getItem(LKEY)||'null')}catch{}
+  let local=null;try{local=JSON.parse(localStorage.getItem(lkey())||'null')}catch{}
   const srvTs=res.updatedAt?(typeof res.updatedAt==='number'?res.updatedAt:Date.parse(res.updatedAt)):0;
   let data={...(res.draft||{})},st=res.stage||2;
   if(res.status!=='submitted'&&local&&local.ts>srvTs){data={...local.data};st=local.stage||st}
@@ -96,4 +122,5 @@ function setHeroCopy(res,mode){
   const sh=$('#scrollHint');if(sh)sh.onclick=()=>jumpY(GO.journey());
   new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting&&F.play){const p=F.play;F.play=null;p()}})},{threshold:.2}).observe($('#stageWrap'));
   if(location.hash==='#onboard'){sy=ty=S.obTop;if(lenis)lenis.scrollTo(S.obTop,{immediate:true});else scrollTo(0,S.obTop)}
-})();
+}
+boot();

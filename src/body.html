@@ -1,5 +1,18 @@
 <div id="pre" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12l11 15 11-15M24 27v11"/></svg></div>
 <div id="gate" role="alert"><div><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#0A0B38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto"><path d="M13 12l11 15 11-15M24 27v11"/></svg><h1 id="gateH">This invitation isn't active.</h1><p id="gateP">The link may have expired or been mistyped. Reply to the message that brought you here and we'll send a fresh one.</p></div></div>
+<div id="join" role="dialog" aria-labelledby="joinH">
+  <div class="join-box">
+    <div class="eyebrow"><span>YouDecide Studio</span><i></i><span>Creator Network</span></div>
+    <h1 id="joinH" class="ob-h">Join the <em>creator network.</em></h1>
+    <p class="lede">Enter your name and Instagram handle to verify your profile and unlock your personal invitation link.</p>
+    <form id="joinForm" novalidate>
+      <div class="q"><label for="j_name">Your full name<span class="req">*</span></label><div class="inp"><input id="j_name" type="text" placeholder="e.g. Rahul Sharma" autocomplete="name" maxlength="80" required></div></div>
+      <div class="q"><label for="j_ig">Instagram handle or link<span class="req">*</span></label><span class="hint">Type your @username or paste your profile URL.</span><div class="inp pfx"><span class="pre-t">@</span><input id="j_ig" type="text" placeholder="yourhandle or instagram.com/yourhandle" autocomplete="off" required></div><div class="ig-prev" id="j_prev" hidden><span>Profile link: </span><a id="j_lnk" target="_blank" rel="noopener noreferrer"></a></div></div>
+      <p class="err" id="j_err" role="alert"></p>
+      <div class="acts"><button type="submit" class="btn" id="j_btn"><span>Get my invitation</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+    </form>
+  </div>
+</div>
 <div id="curtain"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="demoTag" hidden>Demo mode · data stays in this browser</div>
