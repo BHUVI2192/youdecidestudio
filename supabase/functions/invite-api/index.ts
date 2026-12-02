@@ -68,6 +68,7 @@ const SPEC: Record<string, Spec> = {
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 function sanitize(input: Record<string, unknown>, invitationId: string) {
   const out: Record<string, unknown> = {};
@@ -170,6 +171,8 @@ async function signedFiles(d: Record<string, any>) {
 
 // ───────────── handler ─────────────
 Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") ?? "";
+  if (ALLOWED.length > 0 && origin && !ALLOWED.includes(origin)) return json(req, { error: "forbidden_origin" }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -236,7 +239,7 @@ Deno.serve(async (req) => {
           to: email,
           subject: `${first}, your YouDecide Studio creator invitation`,
           text: `Hey ${first},\n\nHere is your personal YouDecide Studio creator onboarding link:\n${inviteUrl}\n\nYour progress saves automatically as you go, so you can pause anytime and use this same link to pick up right where you left off.\n\n— YouDecide Studio`,
-          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#F5F5FF;color:#0A0B38;border-radius:18px"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1920F0;font-weight:700;margin:0 0 12px">YouDecide Studio · Creator Network</p><h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;margin:0 0 14px">Hey ${first}, your link is ready.</h1><p style="font-size:15px;line-height:1.6;color:#0D116D;margin:0 0 24px">Use the button below to open your creator onboarding profile. Your answers save automatically — if you pause halfway, just open this email and click the link again to resume right where you left off.</p><a href="${inviteUrl}" style="display:inline-block;background:#1920F0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:12px">Open my creator profile →</a><p style="font-size:12px;color:#4F5599;margin:24px 0 0;word-break:break-all">Or copy this link: ${inviteUrl}</p></div>`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#F5F5FF;color:#0A0B38;border-radius:18px"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1920F0;font-weight:700;margin:0 0 12px">YouDecide Studio · Creator Network</p><h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;margin:0 0 14px">Hey ${escHtml(first)}, your link is ready.</h1><p style="font-size:15px;line-height:1.6;color:#0D116D;margin:0 0 24px">Use the button below to open your creator onboarding profile. Your answers save automatically — if you pause halfway, just open this email and click the link again to resume right where you left off.</p><a href="${escHtml(inviteUrl)}" style="display:inline-block;background:#1920F0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:12px">Open my creator profile →</a><p style="font-size:12px;color:#4F5599;margin:24px 0 0;word-break:break-all">Or copy this link: ${escHtml(inviteUrl)}</p></div>`,
         });
         emailSent = true;
       } catch (mailErr) {
@@ -302,6 +305,7 @@ Deno.serve(async (req) => {
     }
 
     case "submit": {
+      if (limited("sub:" + inv.id, 10)) return json(req, { error: "rate_limited" }, 429);
       if (prof.status === "submitted") return json(req, { ok: true, reference: prof.reference, already: true });
       const data = sanitize(body.data ?? {}, inv.id);
       const miss = missing(data);
