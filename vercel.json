@@ -1,6 +1,9 @@
 {
   "rewrites": [
-    { "source": "/invite/(.*)", "destination": "/index.html" }
+    { "source": "/invite/(.*)", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/portfolio", "destination": "/portfolio.html" },
+    { "source": "/creators", "destination": "/portfolio.html" }
   ],
   "headers": [
     {

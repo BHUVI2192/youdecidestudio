@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin · YouDecide Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--sb-50:#F5F5FF;--sb-100:#E5E7FF;--sb-200:#CCCFFF;--sb-400:#6169FF;--sb-500:#1920F0;--sb-600:#0D14D3;--sb-900:#0A0B38;--gold:#FFD166;--coral:#FF5A36;--serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--sb-50);color:var(--sb-900);min-height:100vh;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  .top{background:linear-gradient(135deg,#0A0B38 0%,#1920F0 70%,#6169FF 100%);color:#fff;padding:20px clamp(16px,4vw,48px) 28px}
+  .top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:38px;height:34px;flex:none}
+  .brand b{font-size:12px;letter-spacing:.16em;text-transform:uppercase;display:block}
+  .brand span{font-size:12px;color:var(--sb-200)}
+  .top-actions{display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:11px;font-size:13.5px;font-weight:600;background:var(--sb-500);color:#fff;transition:background .2s}
+  .btn:hover{background:var(--sb-600)}
+  .btn.w{background:#fff;color:var(--sb-500)}
+  .btn.w:hover{background:var(--sb-100)}
+  .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--sb-200);color:var(--sb-900)}
+  .btn.ghost:hover{background:var(--sb-100)}
+  .btn.warn{background:#FFD166;color:#0A0B38}
+  .btn.danger{background:#FFE5E5;color:#B42318}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 64px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#fff;border:1px solid var(--sb-100);border-radius:16px;padding:16px 18px}
+  .stat b{font-family:var(--serif);font-size:34px;font-weight:400;line-height:1;display:block;color:var(--sb-900)}
+  .stat span{font-size:12px;color:#4F5599;font-weight:600;letter-spacing:.04em}
+  .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--sb-200);color:#4F5599}
+  .tab.on{background:var(--sb-500);border-color:var(--sb-500);color:#fff}
+  .search{flex:1 1 240px;max-width:340px;padding:10px 14px;border-radius:12px;border:1px solid var(--sb-200);background:#fff;font:inherit;font-size:14px;color:var(--sb-900);outline:none}
+  .search:focus{border-color:var(--sb-500)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--sb-100);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 22px rgba(10,11,56,.04)}
+  .card-top{display:flex;gap:14px;align-items:center}
+  .thumbs{display:flex;gap:8px;flex:none}
+  .av{width:64px;height:64px;border-radius:16px;background:var(--sb-900) center/cover no-repeat;color:var(--gold);display:grid;place-items:center;font-family:var(--serif);font-size:28px;border:2px solid var(--sb-100);position:relative;overflow:hidden}
+  .av.cart{border-color:var(--gold)}
+  .av small{position:absolute;bottom:2px;right:4px;font-size:9px;font-weight:700;background:rgba(10,11,56,.8);color:#fff;padding:1px 4px;border-radius:4px}
+  .meta h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.05}
+  .meta p{font-size:13px;color:#4F5599;margin-top:2px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sb-50);color:var(--sb-900);border:1px solid var(--sb-100)}
+  .tag.ok{background:#ECFDF3;color:#027A48;border-color:#ABEFC6}
+  .tag.pend{background:#FFFBEB;color:#B45309;border-color:#FDE68A}
+  .tag.draft{background:#EEF2FF;color:#1920F0;border-color:#C7D2FE}
+  .tag.rej{background:#FEF2F2;color:#B42318;border-color:#FECACA}
+  .rate-warn{padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--sb-50)}
+  .acts .btn{padding:8px 12px;font-size:12.5px;border-radius:10px}
+  /* Login & Modal */
+  .gate{position:fixed;inset:0;background:linear-gradient(135deg,#0A0B38 0%,#1920F0 100%);display:grid;place-items:center;padding:20px;z-index:50}
+  .gate.hide{display:none}
+  .gate-box{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:30px;color:var(--sb-900);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .gate-box h1{font-family:var(--serif);font-weight:400;font-size:34px;margin-bottom:6px}
+  .gate-box p{font-size:14px;color:#4F5599;margin-bottom:20px}
+  .gate-box input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sb-200);font:inherit;font-size:15px;margin-bottom:14px}
+  .gate-err{color:#B42318;font-size:13px;min-height:18px;margin-bottom:10px}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,11,56,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+  .modal-bg.on{display:flex}
+  .modal{background:#fff;border-radius:22px;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;padding:26px;color:var(--sb-900)}
+  .modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+  .modal-h h2{font-family:var(--serif);font-size:32px;font-weight:400}
+  .dl{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:13.5px}
+  @media(max-width:520px){.dl{grid-template-columns:1fr;gap:2px}.dl dd{margin-bottom:8px}}
+  .dl dt{color:#4F5599;font-weight:600}
+  .dl dd{word-break:break-word}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--sb-900);color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;z-index:80;display:none}
+  .toast.on{display:block}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="gate-box" id="loginForm">
+    <h1>Admin Portal</h1>
+    <p>Sign in with your YouDecide Studio admin secret to review creators and approve them for the portfolio.</p>
+    <input type="password" id="secInp" placeholder="Enter admin password" required autocomplete="current-password">
+    <div class="gate-err" id="gateErr"></div>
+    <button type="submit" class="btn" style="width:100%;justify-content:center;height:46px">Unlock Admin →</button>
+  </form>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg viewBox="-9 -566 839 746" aria-hidden="true"><path fill="#FFFFFF" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle fill="#FFD166" cx="665" cy="-135" r="135"/></svg>
+      <div><b>YouDecide Studio</b><span>Creator Review & Portfolio Admin</span></div>
+    </div>
+    <div class="top-actions">
+      <a href="/portfolio" class="btn w" target="_blank">View Portfolio ↗</a>
+      <button type="button" class="btn w" id="refreshBtn">Refresh</button>
+      <button type="button" class="btn w" id="logoutBtn">Lock</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="pending">Pending Review</button>
+      <button class="tab" data-t="approved">Approved (Live)</button>
+      <button class="tab" data-t="drafts">In Progress</button>
+      <button class="tab" data-t="rejected">Rejected</button>
+      <button class="tab" data-t="all">All</button>
+    </div>
+    <input type="search" class="search" id="search" placeholder="Search name, @handle, category…">
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://pbdsszzodjdrqkpkrzdm.supabase.co/functions/v1/invite-api";
+const ANON = "sb_publishable_dquYjJKaj5YDEXYkyJ7LAA_uhGJvGXu";
+const SKEY = "yd:admin_sec";
+let SECRET = sessionStorage.getItem(SKEY) || "";
+let ITEMS = [];
+let TAB = "pending";
+const rateErrors = new Set();
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n == null || n === "" ? "-" : new Intl.NumberFormat("en-IN").format(n);
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 3600); }
+
+async function call(action, extra = {}) {
+  const r = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON },
+    body: JSON.stringify({ action, adminSecret: SECRET, ...extra }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || "err"); e.code = j.error; e.status = r.status; throw e; }
+  return j;
+}
+
+async function load() {
+  const res = await call("admin_list");
+  ITEMS = res.items || [];
+  render();
+}
+
+function render() {
+  const sub = ITEMS.filter(x => x.profileStatus === "submitted");
+  const pend = sub.filter(x => x.reviewStatus === "pending");
+  const app = sub.filter(x => x.reviewStatus === "approved");
+  const drafts = ITEMS.filter(x => x.profileStatus !== "submitted");
+  $("#stats").innerHTML = `
+    <div class="stat"><b>${ITEMS.length}</b><span>Total Creators</span></div>
+    <div class="stat"><b>${pend.length}</b><span>Pending Review</span></div>
+    <div class="stat"><b>${drafts.length}</b><span>In Progress</span></div>
+    <div class="stat"><b>${app.length}</b><span>Approved Live</span></div>`;
+
+  const q = $("#search").value.trim().toLowerCase();
+  const list = ITEMS.filter(it => {
+    if (TAB === "pending" && !(it.profileStatus === "submitted" && it.reviewStatus === "pending")) return false;
+    if (TAB === "approved" && !(it.profileStatus === "submitted" && it.reviewStatus === "approved")) return false;
+    if (TAB === "drafts" && it.profileStatus === "submitted") return false;
+    if (TAB === "rejected" && it.reviewStatus !== "rejected") return false;
+    if (!q) return true;
+    return [it.name, it.igUsername, it.primaryCategory, it.email].some(v => String(v || "").toLowerCase().includes(q));
+  });
+
+  const grid = $("#grid");
+  if (!list.length) { grid.innerHTML = `<p style="color:#4F5599">No creators in this view yet.</p>`; return; }
+  grid.innerHTML = list.map(it => {
+    const isSub = it.profileStatus === "submitted";
+    const badge = !isSub
+      ? `<span class="tag draft">Stage ${it.stage}/10 · Draft</span>`
+      : it.reviewStatus === "approved" ? `<span class="tag ok">Approved · Live</span>`
+      : it.reviewStatus === "rejected" ? `<span class="tag rej">Rejected</span>`
+      : `<span class="tag pend">Pending Review</span>`;
+    const warn = rateErrors.has(it.profileId)
+      ? `<div class="rate-warn"><span>Gemini rate limit hit — retry cartoon?</span><button class="btn warn retry-c" data-id="${it.profileId}">Retry Cartoon ↻</button></div>` : "";
+    return `<article class="card">
+      <div class="card-top">
+        <div class="thumbs">
+          <div class="av" style="${it.photoUrl ? `background-image:url('${esc(it.photoUrl)}')` : ""}">${it.photoUrl ? "" : esc((it.name || "?")[0].toUpperCase())}${it.photoUrl ? "<small>Photo</small>" : ""}</div>
+          ${it.cartoonUrl ? `<div class="av cart" style="background-image:url('${esc(it.cartoonUrl)}')"><small>AI</small></div>` : ""}
+        </div>
+        <div class="meta">
+          <h3>${esc(it.name)}</h3>
+          <p>${it.igUsername ? "@" + esc(it.igUsername) : "No IG yet"} · ${fmt(it.igFollowers)} followers</p>
+          <div class="pills">${badge}${it.primaryCategory ? `<span class="tag">${esc(it.primaryCategory)}</span>` : ""}${it.featured ? `<span class="tag" style="background:#FFD166">★ Featured</span>` : ""}</div>
+        </div>
+      </div>
+      ${warn}
+      <div class="acts">
+        ${it.profileId ? `<button class="btn ghost view-b" data-id="${it.profileId}">Details</button>` : ""}
+        ${isSub && it.reviewStatus !== "approved" ? `<button class="btn app-b" data-id="${it.profileId}">Approve${it.hasPhoto ? " + AI Cartoon" : ""}</button>` : ""}
+        ${isSub && it.reviewStatus === "approved" && it.hasPhoto && !rateErrors.has(it.profileId) ? `<button class="btn ghost retry-c" data-id="${it.profileId}">${it.cartoonUrl ? "Regen Cartoon ↻" : "Gen Cartoon ↻"}</button>` : ""}
+        ${isSub && it.reviewStatus === "approved" ? `<button class="btn ghost feat-b" data-id="${it.profileId}" data-f="${it.featured ? 0 : 1}">${it.featured ? "Unfeature" : "Feature ★"}</button>` : ""}
+        ${isSub && it.reviewStatus !== "rejected" ? `<button class="btn danger rej-b" data-id="${it.profileId}">Reject</button>` : ""}
+        ${!isSub && it.profileId && it.email ? `<button class="btn ghost nudge-b" data-id="${it.profileId}">Send Reminder</button>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+$("#grid").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.id;
+  const it = ITEMS.find(x => x.profileId === id);
+  if (b.classList.contains("view-b") && it) {
+    const d = it.data || {};
+    $("#modal").innerHTML = `<div class="modal-h"><h2>${esc(it.name)}</h2><button class="btn ghost" onclick="document.getElementById('modalBg').classList.remove('on')">Close</button></div>
+      <dl class="dl">
+        <dt>Status</dt><dd>${esc(it.profileStatus)} (Stage ${it.stage}/10) · Review: ${esc(it.reviewStatus)}</dd>
+        <dt>Email</dt><dd>${esc(it.email || "-")}</dd>
+        <dt>Mobile</dt><dd>${esc(d.mobile || "-")}</dd>
+        <dt>Instagram</dt><dd>${it.igUsername ? "@" + esc(it.igUsername) : "-"} (${fmt(it.igFollowers)} followers)</dd>
+        <dt>Location</dt><dd>${esc([d.city, d.state, d.country].filter(Boolean).join(", ") || "-")}</dd>
+        <dt>Category</dt><dd>${esc(it.primaryCategory || "-")} ${d.secondaryCategories?.length ? "· " + esc(d.secondaryCategories.join(", ")) : ""}</dd>
+        <dt>Avg Reel Views</dt><dd>${fmt(d.avgReelViews)} · Monthly Reach: ${fmt(d.monthlyReach)} · ER: ${d.engagementRate ?? "-"}%</dd>
+        <dt>Rates (₹)</dt><dd>Reel: ${fmt(d.rateReel)} · Story: ${fmt(d.rateStory)} · Min Budget: ${fmt(d.minBudget)}</dd>
+        <dt>Bio</dt><dd>${esc(d.bio || "-")}</dd>
+        <dt>Files</dt><dd>${it.mediaKitUrl ? `<a href="${esc(it.mediaKitUrl)}" target="_blank">Media Kit PDF ↗</a> ` : ""}${it.analyticsUrl ? `<a href="${esc(it.analyticsUrl)}" target="_blank">Analytics Screenshot ↗</a>` : "-"}</dd>
+      </dl>`;
+    $("#modalBg").classList.add("on");
+    return;
+  }
+  b.disabled = true;
+  try {
+    if (b.classList.contains("app-b")) {
+      const r = await call("admin_approve", { profileId: id });
+      if (r.cartoonOk) { rateErrors.delete(id); toast("Approved & AI cartoon generated!"); }
+      else if (r.cartoonError === "rate_limited") { rateErrors.add(id); toast("Approved! Gemini hit rate limit — click Retry Cartoon."); }
+      else toast("Approved for portfolio!");
+    } else if (b.classList.contains("retry-c")) {
+      await call("admin_gen_cartoon", { profileId: id });
+      rateErrors.delete(id); toast("AI cartoon generated!");
+    } else if (b.classList.contains("rej-b")) {
+      await call("admin_reject", { profileId: id }); toast("Marked rejected.");
+    } else if (b.classList.contains("feat-b")) {
+      await call("admin_feature", { profileId: id, featured: b.dataset.f === "1" }); toast("Updated featured status.");
+    } else if (b.classList.contains("nudge-b")) {
+      const r = await call("admin_nudge", { profileId: id, siteUrl: location.origin });
+      toast("Reminder sent to " + r.emailedTo);
+    }
+    await load();
+  } catch (err) {
+    if (err.code === "rate_limited" || err.status === 429) { rateErrors.add(id); render(); toast("Gemini rate limit hit — please wait a moment and click Retry Cartoon."); }
+    else toast("Action failed: " + (err.code || err.message));
+  }
+  b.disabled = false;
+});
+
+$("#tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  TAB = t.dataset.t;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  render();
+});
+$("#search").addEventListener("input", render);
+$("#refreshBtn").onclick = () => load().then(() => toast("Refreshed"));
+$("#logoutBtn").onclick = () => { sessionStorage.removeItem(SKEY); SECRET = ""; $("#gate").classList.remove("hide"); };
+$("#modalBg").onclick = e => { if (e.target.id === "modalBg") $("#modalBg").classList.remove("on"); };
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault(); $("#gateErr").textContent = "";
+  SECRET = $("#secInp").value;
+  try {
+    await load();
+    sessionStorage.setItem(SKEY, SECRET);
+    $("#gate").classList.add("hide");
+  } catch (err) {
+    $("#gateErr").textContent = err.status === 401 ? "Incorrect admin password." : "Could not connect.";
+  }
+};
+if (SECRET) load().then(() => $("#gate").classList.add("hide")).catch(() => { sessionStorage.removeItem(SKEY); SECRET = ""; });
+</script>
+</body>
+</html>

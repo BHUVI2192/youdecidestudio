@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Creator Roster · YouDecide Studio</title>
+<meta name="theme-color" content="#1920F0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--sb-50:#F5F5FF;--sb-100:#E5E7FF;--sb-200:#CCCFFF;--sb-400:#6169FF;--sb-500:#1920F0;--sb-600:#0D14D3;--sb-900:#0A0B38;--gold:#FFD166;--serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--sb-50);color:var(--sb-900);min-height:100vh;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+
+  /* Bold minimal gradient hero */
+  .hero{background:radial-gradient(65% 80% at 88% 15%,rgba(255,209,102,.28),transparent 60%),linear-gradient(135deg,#0A0B38 0%,#1920F0 58%,#6169FF 100%);color:#fff;padding:24px clamp(16px,4vw,52px) clamp(44px,7vh,76px)}
+  .nav{max-width:1240px;margin:0 auto 40px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo svg{width:40px;height:36px}
+  .logo span{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fff}
+  .nav-cta{padding:10px 18px;border-radius:12px;background:#fff;color:var(--sb-500);font-size:13.5px;font-weight:600;transition:background .2s}
+  .nav-cta:hover{background:var(--sb-100)}
+  .hero-in{max-width:1240px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--sb-200);margin-bottom:14px}
+  .eyebrow i{width:24px;height:1px;background:var(--gold);display:inline-block}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.025em;max-width:780px}
+  .hero h1 em{font-style:italic;color:var(--gold)}
+  .hero p{margin-top:16px;font-size:clamp(15px,1.5vw,18px);color:var(--sb-100);max-width:560px;line-height:1.55}
+
+  /* Search + Filters bar */
+  .wrap{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,52px) 80px}
+  .controls{display:grid;grid-template-columns:1.6fr repeat(3,minmax(140px,1fr));gap:10px;margin-bottom:26px}
+  @media(max-width:860px){.controls{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.controls{grid-template-columns:1fr}}
+  .ctrl{height:46px;padding:0 14px;border-radius:13px;border:1px solid var(--sb-200);background:#fff;font:inherit;font-size:14px;color:var(--sb-900);outline:none}
+  .ctrl:focus{border-color:var(--sb-500)}
+
+  /* Small Creator Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  @media(max-width:500px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+  .cc{background:#fff;border:1px solid var(--sb-100);border-radius:20px;overflow:hidden;text-align:left;transition:transform .28s cubic-bezier(.215,.61,.355,1),box-shadow .28s;display:flex;flex-direction:column;position:relative}
+  .cc:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(25,32,240,.12);border-color:var(--sb-200)}
+  .cc-media{position:relative;aspect-ratio:1/1;background:var(--sb-900);overflow:hidden}
+  .cc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+  .cc-media img.real{opacity:0}
+  .cc-media.no-cart img.real{opacity:1}
+  .cc:hover .cc-media:not(.no-cart) img.real{opacity:1}
+  .cc-init{width:100%;height:100%;display:grid;place-items:center;font-family:var(--serif);font-size:64px;color:var(--gold)}
+  .cc-cat{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;background:rgba(10,11,56,.86);color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .cc-badge{position:absolute;bottom:10px;right:10px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.92);color:var(--sb-900);font-size:10px;font-weight:700}
+  .cc-body{padding:14px 15px 16px}
+  .cc-body h3{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.05;color:var(--sb-900)}
+  .cc-body p{font-size:12.5px;color:#4F5599;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cc-stat{margin-top:10px;padding-top:10px;border-top:1px solid var(--sb-50);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--sb-500)}
+
+  /* Creator Detail Modal */
+  .mbg{position:fixed;inset:0;background:rgba(10,11,56,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+  .mbg.on{display:flex}
+  .mod{background:#fff;border-radius:24px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;overflow-x:hidden;box-shadow:0 28px 70px rgba(5,6,35,.5)}
+  .mod-top{background:linear-gradient(135deg,#0A0B38 0%,#1920F0 100%);color:#fff;padding:24px;display:flex;gap:18px;align-items:center;position:relative}
+  @media(max-width:560px){.mod-top{flex-direction:column;text-align:center}}
+  .mod-av{width:108px;height:108px;border-radius:20px;background:#0A0B38 center/cover no-repeat;border:3px solid var(--gold);flex:none;display:grid;place-items:center;font-family:var(--serif);font-size:44px;color:var(--gold)}
+  .mod-h h2{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1}
+  .mod-h p{color:var(--sb-200);font-size:14px;margin-top:6px}
+  .mod-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;display:grid;place-items:center}
+  .mod-close:hover{background:#fff;color:var(--sb-900)}
+  .mod-body{padding:24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--sb-50);border-radius:14px;padding:12px 14px}
+  .kpi b{font-family:var(--serif);font-size:28px;font-weight:400;display:block;color:var(--sb-900);line-height:1}
+  .kpi span{font-size:11px;color:#4F5599;font-weight:600}
+  .bio{font-size:15px;line-height:1.6;color:#1D205A;margin-bottom:18px}
+  .meta-rows{display:grid;gap:10px;font-size:13.5px;margin-bottom:22px}
+  .meta-rows div b{color:#4F5599;font-weight:600;margin-right:6px}
+  .inq{background:var(--sb-50);border:1px solid var(--sb-100);border-radius:16px;padding:18px}
+  .inq h4{font-family:var(--serif);font-size:24px;font-weight:400;margin-bottom:10px}
+  .inq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media(max-width:520px){.inq-grid{grid-template-columns:1fr}}
+  .inq input,.inq textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--sb-200);background:#fff;font:inherit;font-size:14px;color:var(--sb-900)}
+  .inq textarea{min-height:80px;margin-bottom:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;background:var(--sb-500);color:#fff;font-size:14px;font-weight:600}
+  .btn:hover{background:var(--sb-600)}
+</style>
+</head>
+<body>
+<section class="hero">
+  <nav class="nav">
+    <a class="logo" href="/portfolio">
+      <svg viewBox="-9 -566 839 746" aria-hidden="true"><path fill="#FFFFFF" d="M110 150V38H181Q207 38 219 30.5Q231 23 239 4L250 -27H209L21 -536H174L297 -167L412 -536H565L359 51Q341 104 307 127Q273 150 212 150Z"/><circle fill="#FFD166" cx="665" cy="-135" r="135"/></svg>
+      <span>YouDecide Studio</span>
+    </a>
+    <a class="nav-cta" href="/">Creator Sign Up →</a>
+  </nav>
+  <div class="hero-in">
+    <div class="eyebrow"><i></i><span id="rosterCount">Verified Creator Roster</span></div>
+    <h1>Creators who <em>move culture,</em> ready for your next campaign.</h1>
+    <p>Browse our vetted creator roster by niche, reach, and language. Click any creator to view audience metrics and request a collaboration.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="controls">
+    <input type="search" class="ctrl" id="q" placeholder="Search creators by name, @handle, niche, city…">
+    <select class="ctrl" id="cat"><option value="">All Categories</option></select>
+    <select class="ctrl" id="tier">
+      <option value="">All Follower Tiers</option>
+      <option value="nano">Under 25K</option>
+      <option value="micro">25K – 100K</option>
+      <option value="mid">100K – 500K</option>
+      <option value="macro">500K+</option>
+    </select>
+    <select class="ctrl" id="lang"><option value="">All Languages</option></select>
+  </div>
+  <div class="grid" id="grid"><p style="color:#4F5599">Loading verified creators…</p></div>
+</main>
+
+<div class="mbg" id="mbg">
+  <div class="mod" id="mod"></div>
+</div>
+
+<script>
+const API_URL = "https://pbdsszzodjdrqkpkrzdm.supabase.co/functions/v1/invite-api";
+const ANON = "sb_publishable_dquYjJKaj5YDEXYkyJ7LAA_uhGJvGXu";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n == null ? "-" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
+
+let CREATORS = [];
+const qs = new URLSearchParams(location.search);
+const pickParam = (qs.get("pick") || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+
+async function init() {
+  const r = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON },
+    body: JSON.stringify({ action: "public_roster" }),
+  });
+  const j = await r.json();
+  CREATORS = j.creators || [];
+  if (pickParam.length) CREATORS = CREATORS.filter(c => pickParam.includes(c.slug.toLowerCase()));
+
+  $("#rosterCount").textContent = `${CREATORS.length} Verified Creator${CREATORS.length === 1 ? "" : "s"}`;
+  const cats = [...new Set(CREATORS.map(c => c.primaryCategory).filter(Boolean))].sort();
+  const langs = [...new Set(CREATORS.flatMap(c => c.contentLanguages || []))].sort();
+  $("#cat").innerHTML = `<option value="">All Categories</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
+  $("#lang").innerHTML = `<option value="">All Languages</option>` + langs.map(l => `<option>${esc(l)}</option>`).join("");
+  if (qs.get("cat")) $("#cat").value = qs.get("cat");
+  render();
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const cat = $("#cat").value;
+  const tier = $("#tier").value;
+  const lang = $("#lang").value;
+
+  const list = CREATORS.filter(c => {
+    if (cat && c.primaryCategory !== cat && !(c.secondaryCategories || []).includes(cat)) return false;
+    if (lang && !(c.contentLanguages || []).includes(lang)) return false;
+    const f = Number(c.igFollowers || 0);
+    if (tier === "nano" && f >= 25000) return false;
+    if (tier === "micro" && (f < 25000 || f >= 100000)) return false;
+    if (tier === "mid" && (f < 100000 || f >= 500000)) return false;
+    if (tier === "macro" && f < 500000) return false;
+    if (!q) return true;
+    return [c.fullName, c.igUsername, c.primaryCategory, c.bio, c.city, c.country].some(v => String(v || "").toLowerCase().includes(q));
+  });
+
+  const grid = $("#grid");
+  if (!list.length) { grid.innerHTML = `<p style="color:#4F5599">No creators match those filters.</p>`; return; }
+  grid.innerHTML = list.map((c, idx) => {
+    const hasCart = !!c.cartoonUrl;
+    const imgHtml = c.photoUrl || c.cartoonUrl
+      ? `${hasCart ? `<img src="${esc(c.cartoonUrl)}" alt="${esc(c.fullName)} character">` : ""}${c.photoUrl ? `<img class="real" src="${esc(c.photoUrl)}" alt="${esc(c.fullName)}">` : ""}`
+      : `<div class="cc-init">${esc((c.fullName || "?")[0].toUpperCase())}</div>`;
+    return `<button type="button" class="cc" data-i="${CREATORS.indexOf(c)}">
+      <div class="cc-media ${hasCart ? "" : "no-cart"}">
+        ${imgHtml}
+        ${c.primaryCategory ? `<span class="cc-cat">${esc(c.primaryCategory)}</span>` : ""}
+        ${hasCart ? `<span class="cc-badge">AI Avatar</span>` : ""}
+      </div>
+      <div class="cc-body">
+        <h3>${esc(c.fullName)}</h3>
+        <p>${c.igUsername ? "@" + esc(c.igUsername) : ""}${c.city ? " · " + esc(c.city) : ""}</p>
+        <div class="cc-stat"><span>${fmt(c.igFollowers)} followers</span><span>View →</span></div>
+      </div>
+    </button>`;
+  }).join("");
+}
+
+$("#grid").addEventListener("click", e => {
+  const card = e.target.closest(".cc"); if (!card) return;
+  const c = CREATORS[+card.dataset.i]; if (!c) return;
+  const av = c.photoUrl || c.cartoonUrl;
+  $("#mod").innerHTML = `
+    <div class="mod-top">
+      <div class="mod-av" style="${av ? `background-image:url('${esc(av)}')` : ""}">${av ? "" : esc((c.fullName || "?")[0].toUpperCase())}</div>
+      <div class="mod-h">
+        <h2>${esc(c.fullName)}</h2>
+        <p>${c.igUrl ? `<a href="${esc(c.igUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">@${esc(c.igUsername)} ↗</a>` : ""} ${c.city || c.country ? "· " + esc([c.city, c.country].filter(Boolean).join(", ")) : ""}</p>
+      </div>
+      <button type="button" class="mod-close" id="mClose" aria-label="Close">×</button>
+    </div>
+    <div class="mod-body">
+      <div class="kpis">
+        <div class="kpi"><b>${fmt(c.igFollowers)}</b><span>Followers</span></div>
+        <div class="kpi"><b>${fmt(c.avgReelViews)}</b><span>Avg Reel Views</span></div>
+        <div class="kpi"><b>${fmt(c.monthlyReach)}</b><span>Monthly Reach</span></div>
+        <div class="kpi"><b>${c.engagementRate != null ? c.engagementRate + "%" : "-"}</b><span>Engagement</span></div>
+      </div>
+      ${c.bio ? `<p class="bio">${esc(c.bio)}</p>` : ""}
+      <div class="meta-rows">
+        ${c.contentLanguages?.length ? `<div><b>Languages:</b>${esc(c.contentLanguages.join(", "))}</div>` : ""}
+        ${c.formats?.length ? `<div><b>Formats:</b>${esc(c.formats.join(", "))}</div>` : ""}
+        ${c.ageGroups?.length ? `<div><b>Audience Age:</b>${esc(c.ageGroups.join(", "))}</div>` : ""}
+        ${c.audienceLocations?.length ? `<div><b>Audience Regions:</b>${esc(c.audienceLocations.join(", "))}</div>` : ""}
+        ${c.pastCollabs?.length ? `<div><b>Past Collaborations:</b>${esc(c.pastCollabs.join(", "))}</div>` : ""}
+      </div>
+      <form class="inq" id="inqForm">
+        <h4>Book ${esc(c.preferredName || c.fullName)} for a campaign</h4>
+        <div class="inq-grid">
+          <input id="bName" placeholder="Your name *" required>
+          <input id="bComp" placeholder="Brand / Company">
+        </div>
+        <div style="margin-bottom:10px"><input id="bEmail" type="email" placeholder="Your work email *" required></div>
+        <textarea id="bMsg" placeholder="Share campaign details, deliverables, or timeline *" required></textarea>
+        <button type="submit" class="btn" id="bBtn">Request Collaboration →</button>
+        <span id="bStat" style="margin-left:12px;font-size:13px;font-weight:600;color:#1920F0"></span>
+      </form>
+    </div>`;
+  $("#mbg").classList.add("on");
+  $("#mClose").onclick = () => $("#mbg").classList.remove("on");
+  $("#inqForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const btn = $("#bBtn"), st = $("#bStat");
+    btn.disabled = true; st.textContent = "Sending…";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON },
+        body: JSON.stringify({
+          action: "brand_inquiry",
+          brandName: $("#bName").value.trim(),
+          company: $("#bComp").value.trim(),
+          brandEmail: $("#bEmail").value.trim(),
+          creatorName: c.fullName,
+          creatorSlug: c.slug,
+          message: $("#bMsg").value.trim(),
+        }),
+      });
+      if (!res.ok) throw new Error("fail");
+      st.textContent = "Inquiry sent! We'll reply shortly.";
+      ev.target.reset();
+    } catch { st.textContent = "Please check your details and try again."; }
+    btn.disabled = false;
+  };
+});
+
+$("#mbg").onclick = e => { if (e.target.id === "mbg") $("#mbg").classList.remove("on"); };
+["#q", "#cat", "#tier", "#lang"].forEach(s => $(s).addEventListener("input", render));
+init();
+</script>
+</body>
+</html>

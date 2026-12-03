@@ -11,6 +11,8 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GMAIL_USER = Deno.env.get("GMAIL_USER") ?? "";
 const GMAIL_APP_PASSWORD = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
 const GMAIL_FROM_NAME = Deno.env.get("GMAIL_FROM_NAME") ?? "YouDecide Studio";
+const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const ADMIN_SECRET = Deno.env.get("ADMIN_SECRET") ?? "";
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const BUCKET = "creator-uploads";
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
@@ -164,14 +166,101 @@ const FILE_RULES: Record<string, { mimes: string[]; max: number }> = {
 };
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 
-async function signedFiles(d: Record<string, any>) {
+async function signedFiles(d: Record<string, any>, cartoonPath?: string | null) {
   const urls: Record<string, string> = {};
   for (const k of ["photo", "analyticsShot", "mediaKit"]) {
     const p = d?.[k]?.path; if (!p) continue;
     const { data } = await db.storage.from(BUCKET).createSignedUrl(p, 3600);
     if (data?.signedUrl) urls[k] = data.signedUrl;
   }
+  if (cartoonPath) {
+    const { data } = await db.storage.from(BUCKET).createSignedUrl(cartoonPath, 3600);
+    if (data?.signedUrl) urls.cartoon = data.signedUrl;
+  }
   return urls;
+}
+
+const CARTOON_COLORS = [
+  "bold Signal Blue (#1920F0) with warm Gold (#FFD166) rim lighting",
+  "vibrant Coral Orange (#FF5A36) with Deep Navy (#0A0B38) accents",
+  "rich Emerald Green (#059669) with bright Gold (#FFD166) highlights",
+  "electric Royal Violet (#7209B7) with crisp Cyan (#00F5D4) rim lighting",
+  "bold Crimson Red (#D90429) with crisp White and Gold accents",
+  "bright Amber Gold (#FFB703) with Deep Navy (#0A0B38) contrast",
+  "deep Navy (#0A0B38) with Electric Cyan (#00B4D8) and Coral accents",
+];
+
+function bytesToBase64(bytes: Uint8Array) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function generateCartoon(prof: any): Promise<{ ok: boolean; error?: string; cartoonUrl?: string; cartoonPath?: string }> {
+  if (!GEMINI_API_KEY) return { ok: false, error: "no_gemini_key" };
+  const d = (prof.status === "submitted" ? prof.data : prof.draft) ?? {};
+  const photo = d?.photo;
+  if (!photo?.path) return { ok: false, error: "no_photo" };
+
+  const dl = await db.storage.from(BUCKET).download(photo.path);
+  if (dl.error || !dl.data) return { ok: false, error: "download_failed" };
+  const buf = new Uint8Array(await dl.data.arrayBuffer());
+  const b64 = bytesToBase64(buf);
+  const mime = photo.mime || "image/jpeg";
+  const cat = String(d.primaryCategory || prof.primary_category || "Creator");
+  const colorSeed = [...String(prof.id || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const palette = CARTOON_COLORS[colorSeed % CARTOON_COLORS.length];
+
+  const prompt = `Transform the person in this photo into a bold, modern stylized 3D/editorial cartoon character portrait for a creative talent agency roster.
+Requirements:
+- Preserve the person's exact facial features, hairstyle, skin tone, glasses/accessories, and expression so they are immediately recognizable.
+- Style: clean, high-craft stylized character illustration (matte 3D editorial studio aesthetic, crisp lighting, smooth shading).
+- Framing: centered head-and-shoulders portrait, 1:1 square aspect ratio.
+- Background: clean solid ${palette}.
+- Subtle wardrobe/vibe nod to their creator category (${cat}) while keeping it minimal and stylish.
+- No text, no borders, no watermarks.`;
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: b64 } }] }],
+      generationConfig: { responseModalities: ["IMAGE"] },
+    }),
+  });
+
+  if (res.status === 429 || res.status === 503) {
+    return { ok: false, error: "rate_limited" };
+  }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = String(j?.error?.message || "");
+    if (/quota|rate|limit|exhausted|capacity|unavailable/i.test(msg)) return { ok: false, error: "rate_limited" };
+    return { ok: false, error: "gemini_error" };
+  }
+  const parts = j?.candidates?.[0]?.content?.parts ?? [];
+  const imgPart = parts.find((p: any) => p?.inlineData?.data);
+  if (!imgPart) return { ok: false, error: "no_image_returned" };
+
+  const outBytes = base64ToBytes(imgPart.inlineData.data);
+  const outMime = imgPart.inlineData.mimeType || "image/png";
+  const ext = outMime.includes("jpeg") ? "jpg" : "png";
+  const outPath = `${prof.invitation_id}/cartoon-${crypto.randomUUID()}.${ext}`;
+  const up = await db.storage.from(BUCKET).upload(outPath, outBytes, { contentType: outMime, upsert: false });
+  if (up.error) return { ok: false, error: "upload_failed" };
+
+  await db.from("creator_profiles").update({ cartoon_path: outPath }).eq("id", prof.id);
+  const signed = await db.storage.from(BUCKET).createSignedUrl(outPath, 3600);
+  return { ok: true, cartoonPath: outPath, cartoonUrl: signed.data?.signedUrl };
 }
 
 // ───────────── handler ─────────────
@@ -290,6 +379,193 @@ Deno.serve(async (req) => {
     }
     return json(req, { ok: true, slug: row.slug, token: row.token, path: row.path, emailSent });
   }
+
+  if (action === "public_roster") {
+    const { data: rows, error: qErr } = await db
+      .from("creator_profiles")
+      .select("id, invitation_id, data, reference, featured, cartoon_path, primary_category, ig_followers, invitations(slug)")
+      .eq("status", "submitted")
+      .eq("review_status", "approved")
+      .order("featured", { ascending: false })
+      .order("ig_followers", { ascending: false });
+    if (qErr) return json(req, { error: "roster_failed" }, 500);
+
+    const creators = await Promise.all((rows ?? []).map(async (r: any) => {
+      const d = r.data ?? {};
+      const urls = await signedFiles(d, r.cartoon_path);
+      return {
+        slug: r.invitations?.slug ?? r.id,
+        reference: r.reference,
+        featured: !!r.featured,
+        fullName: d.fullName ?? "Creator",
+        preferredName: d.preferredName ?? d.fullName ?? "Creator",
+        city: d.city ?? null,
+        state: d.state ?? null,
+        country: d.country ?? null,
+        igUsername: d.igUsername ?? null,
+        igUrl: d.igUrl ?? (d.igUsername ? `https://instagram.com/${d.igUsername}` : null),
+        igFollowers: d.igFollowers ?? r.ig_followers ?? null,
+        ytSubscribers: d.ytSubscribers ?? null,
+        ytUrl: d.ytUrl ?? null,
+        primaryCategory: d.primaryCategory ?? r.primary_category ?? null,
+        secondaryCategories: d.secondaryCategories ?? [],
+        contentLanguages: d.contentLanguages ?? [],
+        bio: d.bio ?? null,
+        ageGroups: d.ageGroups ?? [],
+        audienceLocations: d.audienceLocations ?? [],
+        topCities: d.topCities ?? [],
+        avgReelViews: d.avgReelViews ?? null,
+        monthlyReach: d.monthlyReach ?? null,
+        engagementRate: d.engagementRate ?? null,
+        formats: d.formats ?? [],
+        pastCollabs: d.pastCollabs ?? [],
+        photoUrl: urls.photo ?? null,
+        cartoonUrl: urls.cartoon ?? null,
+      };
+    }));
+    return json(req, { ok: true, creators });
+  }
+
+  if (action === "brand_inquiry") {
+    if (limited("inq:" + ip, 10)) return json(req, { error: "rate_limited" }, 429);
+    const brandName = clean(body.brandName, 80);
+    const company = clean(body.company, 80);
+    const brandEmail = clean(body.brandEmail, 120).toLowerCase();
+    const creatorName = clean(body.creatorName, 80);
+    const creatorSlug = clean(body.creatorSlug, 80);
+    const message = clean(body.message, 1200);
+    if (brandName.length < 2 || !EMAIL.test(brandEmail) || message.length < 5) {
+      return json(req, { error: "bad_inquiry" }, 400);
+    }
+    let sent = false;
+    if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+      try {
+        const tx = nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+        await tx.sendMail({
+          from: `"${GMAIL_FROM_NAME}" <${GMAIL_USER}>`,
+          to: GMAIL_USER,
+          replyTo: brandEmail,
+          subject: `Brand Inquiry: ${creatorName || "Roster"} — ${company || brandName}`,
+          text: `Brand Contact: ${brandName}\nCompany: ${company || "-"}\nEmail: ${brandEmail}\nCreator: ${creatorName} (${creatorSlug})\n\nBrief:\n${message}`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;padding:24px;background:#F5F5FF;color:#0A0B38;border-radius:16px"><h2 style="margin:0 0 12px;color:#1920F0">New Brand Inquiry</h2><p><b>Creator:</b> ${escHtml(creatorName)} (${escHtml(creatorSlug)})</p><p><b>Brand / Company:</b> ${escHtml(company || "-")} · ${escHtml(brandName)}</p><p><b>Reply Email:</b> ${escHtml(brandEmail)}</p><p style="white-space:pre-wrap;background:#fff;padding:14px;border-radius:10px;border:1px solid #E5E7FF">${escHtml(message)}</p></div>`,
+        });
+        sent = true;
+      } catch (e) { console.error("brand_inquiry mail err:", e); }
+    }
+    return json(req, { ok: true, sent });
+  }
+
+  if (typeof action === "string" && action.startsWith("admin_")) {
+    const sec = String(body.adminSecret ?? "");
+    if (!ADMIN_SECRET || !safeEq(sec, ADMIN_SECRET)) return json(req, { error: "unauthorized" }, 401);
+
+    if (action === "admin_list") {
+      const { data: invs, error: lErr } = await db
+        .from("invitations")
+        .select("id, slug, creator_name, creator_email, source, status, created_at, first_opened_at, completed_at, creator_profiles(*)")
+        .order("created_at", { ascending: false });
+      if (lErr) return json(req, { error: "list_failed" }, 500);
+
+      const items = await Promise.all((invs ?? []).map(async (inv: any) => {
+        const prof = Array.isArray(inv.creator_profiles) ? inv.creator_profiles[0] : inv.creator_profiles;
+        const d = (prof?.status === "submitted" ? prof?.data : prof?.draft) ?? {};
+        const urls = prof ? await signedFiles(d, prof.cartoon_path) : {};
+        return {
+          invitationId: inv.id,
+          profileId: prof?.id ?? null,
+          slug: inv.slug,
+          invStatus: inv.status,
+          source: inv.source,
+          createdAt: inv.created_at,
+          firstOpenedAt: inv.first_opened_at,
+          completedAt: inv.completed_at,
+          profileStatus: prof?.status ?? "not_started",
+          stage: prof?.stage ?? 1,
+          reviewStatus: prof?.review_status ?? "pending",
+          featured: !!prof?.featured,
+          reference: prof?.reference ?? null,
+          updatedAt: prof?.updated_at ?? inv.created_at,
+          name: d.fullName ?? inv.creator_name,
+          email: d.email ?? inv.creator_email ?? null,
+          igUsername: d.igUsername ?? prof?.instagram ?? null,
+          primaryCategory: d.primaryCategory ?? prof?.primary_category ?? null,
+          igFollowers: d.igFollowers ?? prof?.ig_followers ?? null,
+          hasPhoto: !!d?.photo?.path,
+          photoUrl: urls.photo ?? null,
+          cartoonUrl: urls.cartoon ?? null,
+          analyticsUrl: urls.analyticsShot ?? null,
+          mediaKitUrl: urls.mediaKit ?? null,
+          data: d,
+        };
+      }));
+      return json(req, { ok: true, items });
+    }
+
+    const profileId = String(body.profileId ?? "");
+    if (!profileId) return json(req, { error: "missing_profile" }, 400);
+    const { data: prof } = await db.from("creator_profiles").select("*").eq("id", profileId).maybeSingle();
+    if (!prof) return json(req, { error: "not_found" }, 404);
+
+    if (action === "admin_approve") {
+      await db.from("creator_profiles").update({ review_status: "approved" }).eq("id", prof.id);
+      let cartoonOk = !!prof.cartoon_path;
+      let cartoonError: string | undefined;
+      let cartoonUrl: string | undefined;
+      if (!prof.cartoon_path && body.generateCartoon !== false) {
+        const g = await generateCartoon(prof);
+        cartoonOk = g.ok;
+        cartoonError = g.error;
+        cartoonUrl = g.cartoonUrl;
+      } else if (prof.cartoon_path) {
+        const s = await db.storage.from(BUCKET).createSignedUrl(prof.cartoon_path, 3600);
+        cartoonUrl = s.data?.signedUrl;
+      }
+      return json(req, { ok: true, reviewStatus: "approved", cartoonOk, cartoonError, cartoonUrl });
+    }
+
+    if (action === "admin_gen_cartoon") {
+      const g = await generateCartoon(prof);
+      return json(req, { ok: g.ok, cartoonOk: g.ok, cartoonError: g.error, cartoonUrl: g.cartoonUrl }, g.ok ? 200 : (g.error === "rate_limited" ? 429 : 400));
+    }
+
+    if (action === "admin_reject") {
+      await db.from("creator_profiles").update({ review_status: "rejected", featured: false }).eq("id", prof.id);
+      return json(req, { ok: true, reviewStatus: "rejected" });
+    }
+
+    if (action === "admin_feature") {
+      const featured = !!body.featured;
+      await db.from("creator_profiles").update({ featured }).eq("id", prof.id);
+      return json(req, { ok: true, featured });
+    }
+
+    if (action === "admin_nudge") {
+      const d = prof.draft ?? {};
+      const { data: inv } = await db.from("invitations").select("*").eq("id", prof.invitation_id).single();
+      const toEmail = String(d.email || inv?.creator_email || "").trim().toLowerCase();
+      if (!EMAIL.test(toEmail)) return json(req, { error: "no_email" }, 400);
+      // Issue a fresh token so the reminder link always works securely
+      const tok = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
+      const tokHash = await sha256Hex(tok);
+      await db.from("invitations").update({ token_hash: tokHash, require_token: true }).eq("id", inv.id);
+      const baseUrl = clean(body.siteUrl ?? origin ?? "", 200) || "https://youdecidestudio.vercel.app";
+      const link = `${baseUrl}/invite/${inv.slug}?t=${tok}`;
+      const first = String(d.fullName || inv.creator_name || "Creator").split(" ")[0];
+      if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return json(req, { error: "mail_not_configured" }, 500);
+      const tx = nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+      await tx.sendMail({
+        from: `"${GMAIL_FROM_NAME}" <${GMAIL_USER}>`,
+        to: toEmail,
+        subject: `${first}, finish your YouDecide Studio profile`,
+        text: `Hey ${first},\n\nYou're partway through your YouDecide Studio creator profile (Stage ${prof.stage} of 10). Pick up right where you left off:\n${link}\n\n— YouDecide Studio`,
+        html: `<div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;padding:28px;background:#F5F5FF;color:#0A0B38;border-radius:18px"><h2 style="margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:26px">Hey ${escHtml(first)}, pick up where you left off.</h2><p style="font-size:15px;line-height:1.6;color:#0D116D">Your YouDecide Studio creator profile is saved at <b>Stage ${prof.stage} of 10</b>. Click below to finish and unlock your Creator Pass.</p><a href="${escHtml(link)}" style="display:inline-block;margin-top:10px;background:#1920F0;color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:12px">Continue my profile →</a></div>`,
+      });
+      return json(req, { ok: true, emailedTo: toEmail });
+    }
+
+    return json(req, { error: "unknown_admin_action" }, 400);
+  }
+
   if (typeof slug !== "string") return json(req, { error: "invalid" }, 400);
   if (action === "validate" && limited("v:" + ip, 20)) return json(req, { error: "rate_limited" }, 429);
 
@@ -313,7 +589,7 @@ Deno.serve(async (req) => {
       return json(req, {
         name: inv.creator_name, email: inv.creator_email ?? null, status: prof.status, stage: prof.stage,
         draft: d, updatedAt: prof.updated_at, reference: prof.reference, submittedAt: prof.submitted_at,
-        fileUrls: await signedFiles(d),
+        fileUrls: await signedFiles(d, prof.cartoon_path),
       });
     }
 
