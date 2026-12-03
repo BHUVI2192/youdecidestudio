@@ -3,7 +3,8 @@
     { "source": "/invite/(.*)", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/portfolio", "destination": "/portfolio.html" },
-    { "source": "/creators", "destination": "/portfolio.html" }
+    { "source": "/creators", "destination": "/portfolio.html" },
+    { "source": "/creator/(.*)", "destination": "/creator.html" }
   ],
   "headers": [
     {

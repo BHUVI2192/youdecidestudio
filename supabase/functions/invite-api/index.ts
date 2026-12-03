@@ -426,6 +426,55 @@ Deno.serve(async (req) => {
     return json(req, { ok: true, creators });
   }
 
+  if (action === "public_creator") {
+    const cSlug = clean(body.slug, 80).toLowerCase();
+    if (!cSlug) return json(req, { error: "missing_slug" }, 400);
+    const { data: inv } = await db.from("invitations").select("id, slug").eq("slug", cSlug).maybeSingle();
+    if (!inv) return json(req, { error: "not_found" }, 404);
+    const { data: r } = await db
+      .from("creator_profiles")
+      .select("id, invitation_id, data, reference, featured, cartoon_path, primary_category, ig_followers")
+      .eq("invitation_id", inv.id)
+      .eq("status", "submitted")
+      .eq("review_status", "approved")
+      .maybeSingle();
+    if (!r) return json(req, { error: "not_found" }, 404);
+    const d = r.data ?? {};
+    const urls = await signedFiles(d, r.cartoon_path);
+    return json(req, {
+      ok: true,
+      creator: {
+        slug: inv.slug,
+        reference: r.reference,
+        featured: !!r.featured,
+        fullName: d.fullName ?? "Creator",
+        preferredName: d.preferredName ?? d.fullName ?? "Creator",
+        city: d.city ?? null,
+        state: d.state ?? null,
+        country: d.country ?? null,
+        igUsername: d.igUsername ?? null,
+        igUrl: d.igUrl ?? (d.igUsername ? `https://instagram.com/${d.igUsername}` : null),
+        igFollowers: d.igFollowers ?? r.ig_followers ?? null,
+        ytSubscribers: d.ytSubscribers ?? null,
+        ytUrl: d.ytUrl ?? null,
+        primaryCategory: d.primaryCategory ?? r.primary_category ?? null,
+        secondaryCategories: d.secondaryCategories ?? [],
+        contentLanguages: d.contentLanguages ?? [],
+        bio: d.bio ?? null,
+        ageGroups: d.ageGroups ?? [],
+        audienceLocations: d.audienceLocations ?? [],
+        topCities: d.topCities ?? [],
+        avgReelViews: d.avgReelViews ?? null,
+        monthlyReach: d.monthlyReach ?? null,
+        engagementRate: d.engagementRate ?? null,
+        formats: d.formats ?? [],
+        pastCollabs: d.pastCollabs ?? [],
+        photoUrl: urls.photo ?? null,
+        cartoonUrl: urls.cartoon ?? null,
+      },
+    });
+  }
+
   if (action === "brand_inquiry") {
     if (limited("inq:" + ip, 10)) return json(req, { error: "rate_limited" }, 429);
     const brandName = clean(body.brandName, 80);

@@ -7,3 +7,4 @@ alter table public.creator_profiles
 
 create index if not exists idx_profiles_roster
   on public.creator_profiles (status, review_status, featured desc, ig_followers desc);
+
